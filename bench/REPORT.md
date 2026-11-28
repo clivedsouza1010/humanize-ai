@@ -1,6 +1,6 @@
 # How well humanize works
 
-Short version: on prose the detector is right about 86 times in 100, and flags about 1 human text in 8. On technical docs it's right about 96 times in 100 on its test split, but that split sets people from 2024 or earlier against AI from 2025-26. On recent docs from projects that ban AI it calls about 1 doc in 8 AI. The 1 in 8 is an average: at a single cut it is about 1 in 3 for news writing and 1 in 25 for literary writing, and naming the register brings every kind of writing to about 1 in 10 of its own. Not 98 either way. Claude writing in its default style is the hardest case for prose: it is caught about seven times in ten, against 82-94% under a house style guide. The rewrite loop gets most Claude drafts under the bar without inventing anything.
+Short version: on prose the detector is right about 85 times in 100, and flags about 1 human text in 6. On technical docs it's right about 96 times in 100 on its test split, but that split sets people from 2024 or earlier against AI from 2025-26. On recent docs from projects that ban AI it calls about 1 doc in 8 AI. The 1 in 6 is an average: at a single cut it is about 1 in 2 for news writing, 3 in 10 for cover letters and 1 in 23 for literary writing, and naming the register brings every kind of writing to about 1 in 10 of its own. Not 98 either way. Claude writing in its default style is the hardest case for prose: it is caught about three times in four, against 86-96% under a house style guide. The rewrite loop gets most Claude drafts under the bar without inventing anything.
 
 `metrics.md` has the full tables for the detector in use and is rewritten on every promotion, so if the two ever disagree, trust `metrics.md`. This file explains them.
 
@@ -17,11 +17,11 @@ Measured on held-out text (mean over 20 random grouped re-splits, 5th-95th perce
 
 | | prose | docs |
 |---|---|---|
-| accuracy | 0.864 (0.851-0.878) | 0.960 (0.948-0.970) |
-| AI text caught | 0.852 (0.831-0.875) | 0.864 (0.821-0.898) |
-| human text wrongly flagged | 0.122 (0.096-0.150) | 0.005 (0.001-0.008) |
-| AUROC | 0.946 (0.937-0.954) | 0.982 (0.974-0.991) |
-| Claude text caught | 0.771 (0.727-0.806) | 0.979 (0.968-0.989) |
+| accuracy | 0.845 (0.833-0.863) | 0.960 (0.948-0.970) |
+| AI text caught | 0.846 (0.826-0.874) | 0.864 (0.821-0.898) |
+| human text wrongly flagged | 0.157 (0.122-0.192) | 0.005 (0.001-0.008) |
+| AUROC | 0.924 (0.916-0.936) | 0.982 (0.974-0.991) |
+| Claude text caught | 0.810 (0.784-0.844) | 0.979 (0.968-0.989) |
 
 The prose numbers count only texts of 80 words or more, the ones that get a verdict.
 
@@ -39,14 +39,14 @@ The ban row is the nearest thing here to a false-alarm rate for people writing t
 
 Claude prose by style, on the held-out split:
 
-| | Haiku | Sonnet | Opus |
-|---|---|---|---|
-| written under a house style guide | 0.82 | 0.94 | 0.89 |
-| default style (no style guide), both batches | 0.73 | 0.73 | 0.73 |
+| | Haiku | Sonnet | Opus | Fable |
+|---|---|---|---|---|
+| written under a house style guide | 0.96 | 0.94 | 0.86 | - |
+| default style (no style guide), three batches | 0.81 | 0.85 | 0.73 | 0.61 |
 
 Whole held-out documents, scored the way the skill does it: Claude's docs get an "ai" verdict 98% of the time when written under a house style guide, and 34 of 34 times in its default styles (plain, formal, long, marketing and first-person). Human READMEs get "ai" 0-4% of the time and read "human" 40-92% of the time, depending on the source. Docs from real repos credited to an AI tool (Claude, Copilot, Cursor, Codex, Devin or Gemini) are caught about half the time, 37 of 66. An earlier set also held back AI guides, FAQs, migration notes and release notes that never trained, and caught 83-100% of them, with API pages at about 60%; the current set holds none back.
 
-For comparison, on the prose test split Binoculars alone gets 0.71 accuracy, and the off-the-shelf fakespot RoBERTa detector 0.74 while flagging 16% of human text. Both move with every refit; `metrics.md` carries the current pair.
+For comparison, on the prose test split Binoculars alone gets 0.62 accuracy, and the off-the-shelf fakespot RoBERTa detector 0.64 while flagging 29% of human text, most of that on cover letters (see "Cover letters and work email"). Both move with every refit; `metrics.md` carries the current pair.
 
 ### What it was checked on
 
@@ -55,32 +55,34 @@ For comparison, on the prose test split Binoculars alone gets 0.71 accuracy, and
 | RAID (abstracts, books, news) | human / AI | 360 / 350 | the benchmark Grammarly cites; AI side is ChatGPT, Llama, Mistral and MPT chat models from 2023 |
 | HC3 reddit_eli5 | human / AI | 150 / 133 | real Reddit answers next to ChatGPT answers to the same questions |
 | AESLC | human | 300 | Enron work emails, around 2001 |
+| work email | human | 208 | open-source and university mailing lists, and staff email that universities, school districts and governments published, 2000-22 |
+| cover letters | human | 213 | sample letters from university, college, library and government career pages, archived 1998-2022 |
 | Wikipedia | human | 92 | paragraphs from articles created 2023-26 by editors who registered before ChatGPT |
 | Hacker News | human | 260 | 180 comments and 80 Ask HN posts of 100+ words, 2024-05 to 2026-11, one per author, accounts opened before ChatGPT |
 | npm READMEs | human | 863 sections | small packages (616) and popular ones (247) whose last release was before June 2022 |
 | Claude, house style guide | AI | 202 prose, 362 doc sections | written by agents that had a house style guide, in the genres people humanize |
-| Claude, default style | AI | 271 prose in two batches (156 and 115), 90 doc sections | written by agents without it: plain, marketing, long, formal and first-person registers |
+| Claude, default style | AI | 692 prose in three batches (156, 115 and 421), 90 doc sections | written by agents without it: plain, marketing, long, formal and first-person registers; the third batch is one cover letter or work email for each human one, from a one-line topic |
 | GitHub docs before ChatGPT | human | 2,311 sections | 1,395 docs from 279 TypeScript, React and Next.js repos, each pinned to its last commit before Nov 2022 |
 | GitHub docs from 2023 | human | 1,098 sections | 630 docs those repos gained between Nov 2022 and Jun 2024; a few may be AI-assisted |
 | AI-credited docs | AI | 457 sections | 294 docs from 173 JS and TS repos, 2025-26, added or nearly rewritten in a commit crediting Claude, Copilot, Cursor, Codex, Devin or Gemini; a person may have edited some |
 | paired docs | AI | 352 sections | Claude (Haiku, Sonnet, Opus) writing 126 of the same docs for the same projects as the human ones, no style guide |
 | labelled docs | AI | 38 sections | 11 docs whose author confirmed AI helped with all of them |
 
-Until 2026-11-15 the prose set also held 300 Yelp reviews. Yelp's dataset terms don't allow publishing results from them, so the prose detector was refit without them that day, and their rows and figures were taken out of this report. The prose figures at the top and in the list below are from the refit. The dated sections further down were measured with the reviews in the set. Every saved version before the refit was fitted on them too, so those were removed from `bench/blend-history/`, and the rollbacks those sections name no longer exist.
+Until 2026-11-15 the prose set also held 300 Yelp reviews. Yelp's dataset terms don't allow publishing results from them, so the prose detector was refit without them that day, and their rows and figures were taken out of this report. The prose figures at the top and in the list below are from the 2026-11-28 refit, which also trained without them. The dated sections further down were measured with the reviews in the set. Every saved version before the refit was fitted on them too, so those were removed from `bench/blend-history/`, and the rollbacks those sections name no longer exist.
 
 ### Limits, plainly
 
-- **Default-style Claude prose.** Prose written without a style guide is caught 58-80% of the time depending on the model and the split, so read it as "about seven in ten". Opus's is the weakest at 58-74%. Modern Claude's plain default prose is simply hard for this detector.
-- **New model families.** Trained without Claude, the prose blend catches 2% of Claude text. Each 2023 family left out is still caught 92-100% of the time, because they write alike and Claude doesn't. A very different new model will mostly slip through. For docs, see "Unseen tools" below.
-- **Genres with no human samples.** There are no human reviews, cover letters, LinkedIn posts, talk abstracts or student essays. False alarms on those are unmeasured. Forum and discussion prose now has 260 real 2024-26 examples. Docs now have human guides, contributing guides, changelogs and blog posts from 279 repos, but security pages are still thin at 13 held-out human sections.
+- **Default-style Claude prose.** Prose written without a style guide is caught 57-95% of the time depending on the model and the batch, so read it as "about three in four". The weakest is Fable's in the newest batch, at 57%. Modern Claude's plain default prose is simply hard for this detector.
+- **New model families.** Trained without Claude, the prose blend catches 2% of Claude text. Each 2023 family left out is still caught 86-97% of the time, because they write alike and Claude doesn't. A very different new model will mostly slip through. For docs, see "Unseen tools" below.
+- **Genres with no human samples.** There are no human reviews, LinkedIn posts, talk abstracts or student essays. False alarms on those are unmeasured. Cover letters have 213 human rows since 2026-11-28, and the detector is still weak on them (see "Cover letters and work email"). Forum and discussion prose now has 260 real 2024-26 examples. Docs now have human guides, contributing guides, changelogs and blog posts from 279 repos, but security pages are still thin at 13 held-out human sections.
 - **It reads one voice.** AI-credited docs caught by half-year: 2025H1 0 of 11, 2025H2 3 of 15, 2026H1 25 of 38, 2026H2 31 of 37. Trained on 2026 text it mostly misses 2025 text, and on 2023 chat-model prose it's at chance (AUROC 0.48). A model that goes back to "will be" and "of the" would slip through, and the next voice might too. Retrain every few months with fresh `fetch_github_docs.py ai` data.
 - **Unseen tools.** Trained without that tool's AI docs, it catches Cursor 80%, Codex 98%, Copilot 45%, Devin 47%, Gemini 41%, and Claude 58%. Those rows are all the same era, so they don't show what a new model will do. Devin and Gemini rest on 66 and 27 sections.
 - **Terse writers.** People who write present tense, active voice, no padding sit nearer the AI voice. In the rebuild's checks, a rule-based copy edit with no AI in it (serial commas, present tense, second person) tripled false alarms.
 - **Link credit.** A section pasted without its doc, or text with the links stripped, gets no credit. Adding links by hand beats it, so `--compare` rejects a rewrite that adds any.
 - **Who it's unfair to.** Non-native English writers and very formal human writing score more AI-like. Never use a score as proof someone used AI.
 - **Short text.** Under 80 words of prose (120 for docs), scores swing a lot or aren't given.
-- **The human side is still older than the AI side.** Enron email is 2001, HC3 Reddit 2022, RAID pre-2023. Only the 260 Hacker News rows and the 92 Wikipedia paragraphs are as recent as the AI side, and they are two registers: argumentative forum prose and encyclopedic writing from new articles. Most recent *formal* human prose is still the gap, and it is hard to fill honestly, because formal writing since 2023 is exactly where AI help is most common.
-- **One register carries almost all the false alarms at the pooled cut.** Per register, human prose flagged as AI at 0.5: news 0.364, Ask HN 0.291, Reddit 0.139, email 0.076, forum 0.073, encyclopedia 0.055, books 0.040, abstracts 0.028. The pooled 12% figure is the average of one bad register and seven good ones, and the gate only ever sees the pooled number. "Per-register cuts" below gives each register a cut set by its own writers, which fixes the number but not the gate: a caller has to name the register, and the gate still measures everything at 0.5.
+- **The human side is still older than the AI side.** Enron email is 2001, HC3 Reddit 2022, RAID pre-2023, and the newer work email and cover letters run up to 2022. Only the 260 Hacker News rows and the 92 Wikipedia paragraphs are as recent as the AI side, and they are two registers: argumentative forum prose and encyclopedic writing from new articles. Most recent *formal* human prose is still the gap, and it is hard to fill honestly, because formal writing since 2023 is exactly where AI help is most common.
+- **Two registers carry most of the false alarms at the pooled cut.** Per register, human prose flagged as AI at 0.5, mean of 20 re-splits: news 0.463, cover letters 0.284, Ask HN 0.258, Reddit 0.139, work email 0.124, forum 0.112, Enron email 0.097, books 0.043, encyclopedia 0.025, abstracts 0.016. The pooled figure is the average of two bad registers and eight better ones, and the gate only ever sees the pooled number. "Per-register cuts" below gives each register a cut set by its own writers, which fixes the number but not the gate: a caller has to name the register, and the gate still measures everything at 0.5.
 - **The gate cannot see a contaminated batch.** Hold a fixed half of the Claude-formal AI rows out of training, then add 30 of them back labelled human — what a 300-row human batch with 10% AI in it does to the boundary. Claude's formal prose caught falls 3.2 points, AUROC moves 0.001, and the pooled false-alarm number gets 1 point *better*. All four checks pass. The fourth, "does worse on the new data", cannot fire on a human-labelled batch at all: with no AI rows in it the check reduces to `1 - new_human_flagged`, and the candidate trained on exactly those rows, so the candidate always wins the comparison. `new_human_flagged` was a usable signal that nothing checked — it rose 0.119 to 0.211 as contamination went 0 to 60 rows, and the real Hacker News batch logged 0.1495. "The contamination check" below is what now reads it, and what it still cannot see.
 - **The gate ratchets.** It refits its own baseline from the current row pool every run, so last run's accepted cost becomes this run's starting point and a fresh 1 point of tolerance is granted against it. On 2026-11-10 prose false alarms went 0.1156 to 0.1241 (promoted 06:46) and then 0.1255 to 0.1333 (promoted 08:31): two legal steps, and re-running the second candidate against the baseline from two runs back makes the gate refuse it. Nothing in the repo records what false alarms were when the detector was last trusted, so no run can say whether the current rate is 12% or 20%.
 - **The Wikipedia rows are new articles, not Wikipedia in general.** They come from articles a long-standing editor created from scratch, which is what makes the authorship airtight and what keeps the fetch affordable. It also means the slice skews to the long tail — newly notable people, places and works — and carries none of the prose from mature, heavily edited articles. If the register transfers, it should transfer from either; that assumption is untested.
@@ -159,6 +161,46 @@ What it does not fix:
 - **The gate is unchanged.** It measures human flagged and AI caught at 0.5, so it can neither see a per-register cut nor be misled by one — and it still cannot see a single register going bad. That remains open, along with the three gate defects the round above recorded.
 
 Twenty-seven mutations of the cut code, 26 caught by `detect_test.py` and `fit_test.py`. The twenty-seventh deletes the line that writes the cuts into `blend.json`; only the live file shows that, so it is caught at the next refit — when the live-blend test fails — rather than by the suite.
+
+## Cover letters and work email
+
+On 2026-11-28 the prose blend called 9 of 12 real cover letters from before ChatGPT AI, and 7 of 11 real work emails. Neither had a fair human side in the set. There were no human cover letters at all, and the only human email was Enron's, from around 2001.
+
+### What went in
+
+- **213 cover letters and 208 work emails** written before ChatGPT. The letters are sample letters from university, college, library and government career pages. The emails come from public mailing lists (Apache, Python, GNOME, KDE, Debian, Fedora, Wikimedia, W3C, OpenStack, OpenStreetMap and university lists) and from staff email that universities, school districts and city governments published. Each was read from an Internet Archive snapshot or a post dated 2022-10-31 or earlier.
+- **421 Claude texts** in its default voice, one for each human text. A writer saw only a one-line topic and a length, never the human text, so both sides cover the same jobs and the same reasons for writing. Haiku, Sonnet, Opus and Fable each wrote a quarter of the cover letters; of the emails Haiku wrote 38 and the others 55 to 58 each. No AI text shares more than 3.4% of its 8-word runs with a human one.
+- **23 held back.** 12 cover letters and 11 emails never train. About half come from commercial career sites, which this set doesn't train on, so they also test writing unlike the training rows.
+
+Agents collected the human side, so every text went through a script before it could train: the date, the host, the length, leftover contact details, and whether its 8-word runs are on the archived page. A bar of 0.6 coverage still lets an agent's words through, so I also listed every word that isn't on the page. That caught my own mistake. The first collection brief told the agents to fill placeholders with made-up values, and they did: "Company X" became "Larkspur Systems". The 16 letters with an invented company, recipient or job title were dropped and 13 invented sign-off names were cut. The second brief forbade it. Three kinds of filling were allowed in both rounds and stayed: a placeholder year (20XX) set to the snapshot's year in 13 letters, a placeholder employer replaced with the one the letter's own address block names in 2, and a nickname sign-off replaced with the writer's name from the message header in 5. Many letters are career-office samples and keep the dummy employers and joke signers they were written with ("ABC Company", "Ima Student").
+
+### Results
+
+Measured the way the gate measures, on 20 paired re-splits:
+
+| | before | after |
+|---|---|---|
+| cover letters, AUROC human vs AI | **0.550** | **0.784** |
+| cover letters, AI caught at the 10%-false-alarm cut | 0.092 | 0.335 |
+| work email, AUROC | 0.883 | 0.931 |
+| older default-voice Claude rows caught | 0.714 | 0.789 |
+| AI caught, old sources | 0.860 | 0.881 |
+| AI caught, with the new Claude texts | 0.812 | 0.846 |
+| old human text flagged | 0.116 | 0.137 |
+| RAID 2004 news flagged | 0.335 | 0.463 |
+| RAID AI abstracts caught | 0.926 | 0.819 |
+
+The gate refused it, on false alarms: 2.1 points more of the old human text flagged. Most of that, 71%, is 2004 BBC news, which has its own register cut; without news the rise is 0.6 points, mostly Enron email and Hacker News comments. It was forced through with `--force prose`, and the version it replaced is saved as `20261128-183103`.
+
+On the 23 held-back texts, real cover letters called AI fell from 9 to 7, and to 4 under `--register cover-letter`. Emails didn't improve: 7 before, 8 after at 0.5 and 7 under `--register email`. Five of the seven still flagged are sample emails from commercial career guides, and the other two are mailing-list posts.
+
+### What it shows
+
+- **The detector had nothing on cover letters.** At AUROC 0.550 its verdict on a cover letter was a coin toss. At 0.784 it is still weak, and SKILL.md says so.
+- **RoBERTa reads cover letters backwards.** It flags 86% of the real letters and 48% of Claude's (AUROC 0.233), and on work email it reaches 0.612. On everything else it reads as before, AUROC 0.80 counted the same way. So the rewrite loop no longer requires it under 0.5 for a cover letter, as it never did for docs.
+- **The gate can't see a human-only batch go wrong.** Adding just the human rows passes every check, while AI cover letters caught at 0.5 fall from 70% to 25%: the detector learns that a cover letter means a person. The gate only measures new AI text when a batch has some. The matching Claude texts are what exposed it.
+- **The pooled bar moved.** "Reads human" is now under 0.406, up from 0.290, because the human scores it is drawn from rose. A rewrite with no register named passes more easily than it did.
+- **Both new sources are under the 250-row floor**, so the gate's per-source check didn't judge them.
 
 ## The docs rebuild
 

@@ -35,7 +35,7 @@ Read these fields:
 - `ai_probability` and `verdict`: the fitted blend of every signal. `verdict` is `ai` (at the cut or above), `human` (under the bar the rewrite loop aims for) or `unclear` (in between). The cut is 0.5 unless you pass `--register`.
 - `verdict: known text`: the models predict almost every word, so it's a widely published text (a licence, the Contributor Covenant, a famous quote) or text that repeats itself. That says nothing about who wrote it. Tell the user that, not "AI".
 - `more_ai_like_than_human_samples`: where the text sits among the human texts the blend was checked on. "95%" means it reads more AI-like than 95% of them.
-- `heldout_roberta`: a separately trained detector (fakespot RoBERTa), 0 to 1. A second opinion on prose, and nothing on docs. `references/metrics.md` scores it on every fit, and the two genres are not close: on prose AUROC 0.790, catching 64% of AI text at 16% of human text flagged; on docs AUROC **0.345**, which is below chance, flagging 16% of known-human docs while catching 9% of the AI ones. So a high reading on a doc is weak evidence it was written by a person, and one register is worse still: on 20 OWASP security cheat sheets written before any AI policy existed it flagged 15, median 0.956. A document's number is the highest of the sections that decide its verdict, so it also climbs with length: of known-human docs, 4% of single-section ones reach 0.5 against 64% of those with five sections or more.
+- `heldout_roberta`: a separately trained detector (fakespot RoBERTa), 0 to 1. A second opinion on prose, and nothing on docs. `references/metrics.md` scores it on every fit, and the two genres are not close: on prose AUROC 0.694, catching 57% of AI text at 29% of human text flagged; on docs AUROC **0.345**, which is below chance, flagging 16% of known-human docs while catching 9% of the AI ones. So a high reading on a doc is weak evidence it was written by a person, and one register is worse still: on 20 OWASP security cheat sheets written before any AI policy existed it flagged 15, median 0.956. Prose has a register like that too. On 213 cover letters from before ChatGPT it flagged 86%, against 48% of Claude's cover letters (AUROC 0.233), and on real work email it is little better than a guess (0.612). On the rest of the prose, counted the same way, it reads as before: AUROC 0.80. A document's number is the highest of the sections that decide its verdict, so it also climbs with length: of known-human docs, 4% of single-section ones reach 0.5 against 64% of those with five sections or more.
 - `sentences[].flags`: why each sentence looks AI. This is what you rewrite against.
 - `sentences[].habits`: patterns like colons, em dashes or "However," openers that, in this genre's training data, people use as much as models do. Shown for interest; don't rewrite for them.
 - `sentences[].recalled`: the sentence is quoted or standard wording (no AI training sentence scores that predictable), so it carries no flags.
@@ -57,7 +57,7 @@ Pass `--genre prose`, `docs` or `both` when you know better than the guess. A do
 
 ### Registers
 
-One cut can't mean one thing for every kind of writing. At 0.5 the detector flags 37% of the genuine news writing in its training set and almost none of the literary writing: the same number sits at the 63rd percentile of one group's scores and above nearly all of the other's. `--register NAME` compares a prose text against one kind of writer instead of all of them.
+One cut can't mean one thing for every kind of writing. At 0.5 the detector flags half of the genuine news writing in its training set and 2% of the literary writing: the same number sits at the 51st percentile of one group's scores and the 98th of the other's. `--register NAME` compares a prose text against one kind of writer instead of all of them.
 
 ```bash
 $PY $D draft.txt --heldout --register news > score.json
@@ -65,22 +65,24 @@ $PY $D draft.txt --heldout --register news > score.json
 
 | `--register` | the human writing it is compared against | cut | bar |
 |---|---|---|---|
-| `news` | RAID news: BBC wire copy from 2004-05 | 0.792 | 0.656 |
-| `forum` | Reddit answers and Hacker News comments, 2022-26 | 0.620 | 0.319 |
-| `email` | Enron work email, around 2001 | 0.491 | 0.250 |
-| `academic` | RAID paper abstracts | 0.263 | 0.134 |
-| `encyclopedia` | Wikipedia article prose, 2023-26 | 0.242 | 0.148 |
-| `literary` | RAID book plot summaries, from Wikipedia | 0.219 | 0.134 |
+| `news` | RAID news: BBC wire copy from 2004-05 | 0.824 | 0.780 |
+| `cover-letter` | sample cover letters from university, college and government career pages, archived 1998-2022 | 0.764 | 0.618 |
+| `forum` | Reddit answers and Hacker News comments, 2022-26 | 0.578 | 0.417 |
+| `email` | Enron work email from around 2001, and work email from 2000-2022: open-source and university mailing lists, and staff email that universities, schools and governments published | 0.572 | 0.279 |
+| `literary` | RAID book plot summaries, from Wikipedia | 0.297 | 0.185 |
+| `encyclopedia` | Wikipedia article prose, 2023-26 | 0.288 | 0.185 |
+| `academic` | RAID paper abstracts | 0.162 | 0.071 |
 
-Each cut is the score a tenth of that register's own writers land above, each bar the score four fifths of them land under, both out of fold. Everything below 0.5 is a register judged more strictly than the pooled cut judges it, email included. `ai_bar` in the output says which cut was used.
+Each cut is the score a tenth of that register's own writers land above, each bar the score four fifths of them land under, both out of fold. Everything below 0.5 is a register judged more strictly than the pooled cut judges it. `ai_bar` in the output says which cut was used.
 
-Pass it when you know what the text is. Leave it off when you don't: the pooled 0.5 and bar apply and nothing changes. Three things to know first:
+Pass it when you know what the text is. Leave it off when you don't: the pooled 0.5 and bar apply and nothing changes. Four things to know first:
 
-- **It cuts both ways.** For news and forum writing the cut goes up, so less is called AI: news false alarms fall from 37% to 10% and AI news caught from 93% to 85%, and forum false alarms fall from 13% to 10%. For academic, literary and encyclopedic writing the cut goes *down*: false alarms rise from 5% or less to about 10%, and a few more AI texts are caught. Email sits at about 10% either way. Naming a register asks to be judged against those writers, in both directions.
+- **It cuts both ways.** For news, cover letters, forum writing and email the cut goes up, so less is called AI: news false alarms fall from 51% to 9% and AI news caught from 98% to 82%; cover letters from 31% to 10%, email from 14% to 10% and forum from 17% to 13%. For academic, literary and encyclopedic writing the cut goes *down*: false alarms rise to as much as 18% on these small test sets, and more AI is caught (abstracts, 58% to 87%). Naming a register asks to be judged against those writers, in both directions.
 - **The wrong name gives the wrong answer.** A real 2004 news story scoring 0.56 reads as ordinary news writing under `--register news` and as AI under `--register literary`. Don't guess.
 - **`news` is the loosest pair here**, because its reference is wire copy this detector reads as unusually AI-like. It is not a way to wave text through.
+- **A cover-letter verdict is weak either way.** Real cover letters and Claude's read alike to this detector: they separate at AUROC 0.78, and before real letters were added they didn't separate at all (0.55). Under `--register cover-letter` about 1 real letter in 10 is called AI and about 1 AI letter in 3 is caught; at the pooled 0.5 it's 3 in 10 and 7 in 10. Say so when you report a cover letter's score.
 
-There is no register for reviews, blog posts, cover letters, talk abstracts, LinkedIn or X posts. The set holds no human writing of those kinds, so there is nothing to set a cut from, and they keep the pooled pair. Docs have no registers at all: their bar is the score only 2% of AI sections fall under, not a quantile of human scores.
+There is no register for reviews, blog posts, talk abstracts, LinkedIn or X posts. The set holds no human writing of those kinds, so there is nothing to set a cut from, and they keep the pooled pair. Docs have no registers at all: their bar is the score only 2% of AI sections fall under, not a quantile of human scores.
 
 If you pass `--register`, pass it to every score in the loop below, or the bar moves between rounds.
 
@@ -123,7 +125,7 @@ Work in a scratch folder. Keep the original as `r0.txt` and never edit it.
    ```
 6. A round passes when all of these hold:
    - `verdict` is `human`, and for a document split into sections, `all_sections_human` is true. Outside docs (prose and `both`), also no entry in `sections[]` has verdict `ai`: a short AI-looking section is real signal there. In docs it's mostly a false alarm, so skip that part.
-   - outside docs, `heldout_roberta` is under 0.5. That includes `both`: the inversion below was measured on the docs corpus and a `both` document is prose with headings. Not for docs: it is below chance there, so the check fails long human docs and waves AI ones through. The number is still worth reading and reporting, just not worth passing or failing a round on.
+   - outside docs, `heldout_roberta` is under 0.5. That includes `both`: the inversion below was measured on the docs corpus and a `both` document is prose with headings. Not for docs or cover letters: it is below chance on both, so the check fails real ones and waves AI ones through. The number is still worth reading and reporting, just not worth passing or failing a round on.
    - nothing real is listed under `missing`, and nothing you made up is under `added`. Read both lists rather than treating any entry as a failure: the check sometimes lists an ordinary word that starts a sentence.
    - `length_ratio` is between 0.7 and 1.3
    - no hidden characters, look-alike letters or deliberate misspellings. Words already in the draft and capitalised words don't count; of the rest, the repo's `bench/grade_evals.py` allows one per 100 words of the rewrite, and always at least one, because a rewrite in someone's own vocabulary trips a spellcheck honestly.

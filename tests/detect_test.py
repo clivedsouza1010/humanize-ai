@@ -125,7 +125,7 @@ def test_no_register_means_the_pooled_pair():
 
 
 def test_a_register_with_no_cut_fitted_falls_back_rather_than_failing():
-    # blog posts, cover letters and talk abstracts have no human writing in the set
+    # blog posts and talk abstracts have no human writing in the set
     bars = D.blend_bars(POOLED, "blog")
     assert (bars["threshold_ai"], bars["threshold_human"]) == (0.5, 0.315), bars
 

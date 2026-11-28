@@ -1,14 +1,14 @@
 # Detector metrics
 
-Generated 2026-11-15 by bench/fit.py from 12199 rows.
+Generated 2026-11-28 by bench/fit.py from 13041 rows.
 
 Layout check passed: adding or removing paragraph breaks leaves the scored prose unchanged.
 
-This refit replaced prose only, without the Yelp reviews it used to train on. docs stayed as it was, so its section is from the fit before.
+This retrain promoted prose. docs stayed as it was, so its section is from the fit before.
 
 ## Prose (essays, posts, emails, reviews, news, abstracts)
 
-2118 rows (1441 train, 644 test), 26 features. Regularisation C = 5.0, picked by grouped 5-fold CV on train (C=0.1: 0.861, C=0.5: 0.871, C=2.0: 0.878, C=5.0: 0.882).
+2960 rows (1977 train, 950 test), 26 features. Regularisation C = 5.0, picked by grouped 5-fold CV on train (C=0.1: 0.839, C=0.5: 0.850, C=2.0: 0.854, C=5.0: 0.857).
 
 ### Held-out test split
 
@@ -16,51 +16,58 @@ AI caught and human flagged are at probability 0.5, with 95% Wilson intervals.
 
 | detector | accuracy | AI caught | human flagged | AUROC |
 |---|---|---|---|---|
-| Binoculars alone (best train cut) | 0.705 | 177/331 = 0.535 (0.48-0.59) | 36/313 = 0.115 (0.08-0.16) | 0.768 |
-| fakespot RoBERTa alone | 0.738 | 211/331 = 0.637 (0.58-0.69) | 49/313 = 0.157 (0.12-0.20) | 0.790 |
-| style only | 0.694 | 233/331 = 0.704 (0.65-0.75) | 99/313 = 0.316 (0.27-0.37) | 0.775 |
-| LM only | 0.790 | 245/331 = 0.740 (0.69-0.78) | 49/313 = 0.157 (0.12-0.20) | 0.870 |
-| **blend** | 0.852 | 283/331 = 0.855 (0.81-0.89) | 47/313 = 0.150 (0.11-0.19) | 0.943 |
+| Binoculars alone (best train cut) | 0.622 | 206/498 = 0.414 (0.37-0.46) | 67/452 = 0.148 (0.12-0.18) | 0.676 |
+| fakespot RoBERTa alone | 0.635 | 282/498 = 0.566 (0.52-0.61) | 131/452 = 0.290 (0.25-0.33) | 0.694 |
+| style only | 0.725 | 392/498 = 0.787 (0.75-0.82) | 155/452 = 0.343 (0.30-0.39) | 0.785 |
+| LM only | 0.684 | 325/498 = 0.653 (0.61-0.69) | 127/452 = 0.281 (0.24-0.32) | 0.764 |
+| **blend** | 0.817 | 411/498 = 0.825 (0.79-0.86) | 87/452 = 0.192 (0.16-0.23) | 0.906 |
 
 ### By source (held-out test)
 
-'reads human' means probability under threshold_human = 0.290, the 80th percentile of out-of-fold human training scores. Out of fold, 80% of human and 4.6% of AI training texts are under it. That's the bar the rewrite loop aims for.
+'reads human' means probability under threshold_human = 0.406, the 80th percentile of out-of-fold human training scores. Out of fold, 80% of human and 9.5% of AI training texts are under it. That's the bar the rewrite loop aims for.
 
 | source / model or register | label | flagged as AI (>= 0.5) | reads human |
 |---|---|---|---|
-| aeslc / human | human | 8/74 = 0.108 (0.06-0.20) | 64/74 = 0.865 (0.77-0.92) |
-| claude / claude-haiku | AI | 23/28 = 0.821 (0.64-0.92) | 2/28 = 0.071 (0.02-0.23) |
-| claude / claude-opus | AI | 33/37 = 0.892 (0.75-0.96) | 1/37 = 0.027 (0.00-0.14) |
+| aeslc / human | human | 8/74 = 0.108 (0.06-0.20) | 63/74 = 0.851 (0.75-0.91) |
+| claude / claude-haiku | AI | 27/28 = 0.964 (0.82-0.99) | 1/28 = 0.036 (0.01-0.18) |
+| claude / claude-opus | AI | 32/37 = 0.865 (0.72-0.94) | 3/37 = 0.081 (0.03-0.21) |
 | claude / claude-sonnet | AI | 17/18 = 0.944 (0.74-0.99) | 1/18 = 0.056 (0.01-0.26) |
-| claude-default / claude-haiku | AI | 17/26 = 0.654 (0.46-0.81) | 6/26 = 0.231 (0.11-0.42) |
-| claude-default / claude-opus | AI | 14/17 = 0.824 (0.59-0.94) | 0/17 = 0.000 (0.00-0.18) |
-| claude-default / claude-sonnet | AI | 14/20 = 0.700 (0.48-0.85) | 3/20 = 0.150 (0.05-0.36) |
-| claude-default-2 / claude-fable | AI | 7/8 = 0.875 (0.53-0.98) | 0/8 = 0.000 (0.00-0.32) |
-| claude-default-2 / claude-haiku | AI | 10/11 = 0.909 (0.62-0.98) | 1/11 = 0.091 (0.02-0.38) |
-| claude-default-2 / claude-opus | AI | 8/13 = 0.615 (0.36-0.82) | 3/13 = 0.231 (0.08-0.50) |
+| claude-default / claude-haiku | AI | 20/26 = 0.769 (0.58-0.89) | 5/26 = 0.192 (0.09-0.38) |
+| claude-default / claude-opus | AI | 14/17 = 0.824 (0.59-0.94) | 3/17 = 0.176 (0.06-0.41) |
+| claude-default / claude-sonnet | AI | 14/20 = 0.700 (0.48-0.85) | 4/20 = 0.200 (0.08-0.42) |
+| claude-default-2 / claude-fable | AI | 7/8 = 0.875 (0.53-0.98) | 1/8 = 0.125 (0.02-0.47) |
+| claude-default-2 / claude-haiku | AI | 8/11 = 0.727 (0.43-0.90) | 2/11 = 0.182 (0.05-0.48) |
+| claude-default-2 / claude-opus | AI | 9/13 = 0.692 (0.42-0.87) | 3/13 = 0.231 (0.08-0.50) |
 | claude-default-2 / claude-sonnet | AI | 10/13 = 0.769 (0.50-0.92) | 1/13 = 0.077 (0.01-0.33) |
-| hc3 / chatgpt | AI | 41/44 = 0.932 (0.82-0.98) | 1/44 = 0.023 (0.00-0.12) |
-| hc3 / human | human | 8/37 = 0.216 (0.11-0.37) | 24/37 = 0.649 (0.49-0.78) |
-| hn / human | human | 9/75 = 0.120 (0.06-0.21) | 59/75 = 0.787 (0.68-0.86) |
-| raid / chatgpt | AI | 9/10 = 0.900 (0.60-0.98) | 0/10 = 0.000 (-0.00-0.28) |
-| raid / human | human | 22/115 = 0.191 (0.13-0.27) | 76/115 = 0.661 (0.57-0.74) |
+| claude-default-3 / claude-fable | AI | 29/51 = 0.569 (0.43-0.69) | 19/51 = 0.373 (0.25-0.51) |
+| claude-default-3 / claude-haiku | AI | 30/35 = 0.857 (0.71-0.94) | 1/35 = 0.029 (0.01-0.15) |
+| claude-default-3 / claude-opus | AI | 30/43 = 0.698 (0.55-0.81) | 9/43 = 0.209 (0.11-0.35) |
+| claude-default-3 / claude-sonnet | AI | 36/38 = 0.947 (0.83-0.99) | 1/38 = 0.026 (0.00-0.13) |
+| cover-human / human | human | 22/72 = 0.306 (0.21-0.42) | 43/72 = 0.597 (0.48-0.70) |
+| hc3 / chatgpt | AI | 40/44 = 0.909 (0.79-0.96) | 3/44 = 0.068 (0.02-0.18) |
+| hc3 / human | human | 6/37 = 0.162 (0.08-0.31) | 28/37 = 0.757 (0.60-0.87) |
+| hn / human | human | 13/75 = 0.173 (0.10-0.27) | 57/75 = 0.760 (0.65-0.84) |
+| raid / chatgpt | AI | 9/10 = 0.900 (0.60-0.98) | 1/10 = 0.100 (0.02-0.40) |
+| raid / human | human | 26/115 = 0.226 (0.16-0.31) | 82/115 = 0.713 (0.62-0.79) |
 | raid / llama-chat | AI | 29/29 = 1.000 (0.88-1.00) | 0/29 = 0.000 (0.00-0.12) |
-| raid / mistral-chat | AI | 30/36 = 0.833 (0.68-0.92) | 3/36 = 0.083 (0.03-0.22) |
+| raid / mistral-chat | AI | 29/36 = 0.806 (0.65-0.90) | 6/36 = 0.167 (0.08-0.32) |
 | raid / mpt-chat | AI | 21/21 = 1.000 (0.85-1.00) | 0/21 = 0.000 (0.00-0.15) |
-| wikipedia / human | human | 0/12 = 0.000 (0.00-0.24) | 11/12 = 0.917 (0.65-0.99) |
+| wikipedia / human | human | 0/12 = 0.000 (0.00-0.24) | 12/12 = 1.000 (0.76-1.00) |
+| work-email / human | human | 12/67 = 0.179 (0.11-0.29) | 54/67 = 0.806 (0.70-0.88) |
 
 ### Per-register cuts (held-out test)
 
-A register's cut is the score 10% of its own human writers land above out of fold, and its bar the score 80% of them land under. `detect.py --register NAME` uses that pair. Without it the pooled 0.5 and bar above apply, and so they do for the registers with no human writing here (reviews, blog posts, cover letters, talk abstracts, social posts).
+A register's cut is the score 10% of its own human writers land above out of fold, and its bar the score 80% of them land under. `detect.py --register NAME` uses that pair. Without it the pooled 0.5 and bar above apply, and so they do for the registers with no human writing here (reviews, blog posts, talk abstracts, social posts).
 
 | register | human rows | cut | bar | human flagged 0.5 -> cut | AI rows | AI caught 0.5 -> cut |
 |---|---|---|---|---|---|---|
-| academic | 32 | 0.263 | 0.134 | 0.031 -> 0.031 | 45 | 0.622 -> 0.800 |
-| email | 74 | 0.491 | 0.250 | 0.108 -> 0.108 | 27 | 0.741 -> 0.741 |
-| encyclopedia | 12 | 0.242 | 0.148 | 0.000 -> 0.083 | 0 | - |
-| forum | 112 | 0.620 | 0.319 | 0.152 -> 0.098 | 70 | 0.914 -> 0.871 |
-| literary | 40 | 0.219 | 0.134 | 0.100 -> 0.225 | 36 | 1.000 -> 1.000 |
-| news | 43 | 0.792 | 0.656 | 0.395 -> 0.070 | 51 | 1.000 -> 0.863 |
+| academic | 32 | 0.162 | 0.071 | 0.031 -> 0.031 | 45 | 0.578 -> 0.867 |
+| cover-letter | 72 | 0.764 | 0.618 | 0.306 -> 0.097 | 92 | 0.685 -> 0.348 |
+| email | 141 | 0.572 | 0.279 | 0.142 -> 0.099 | 113 | 0.814 -> 0.743 |
+| encyclopedia | 12 | 0.288 | 0.185 | 0.000 -> 0.083 | 0 | - |
+| forum | 112 | 0.578 | 0.417 | 0.170 -> 0.134 | 70 | 0.900 -> 0.900 |
+| literary | 40 | 0.297 | 0.185 | 0.075 -> 0.175 | 36 | 1.000 -> 1.000 |
+| news | 43 | 0.824 | 0.780 | 0.512 -> 0.093 | 51 | 0.980 -> 0.824 |
 
 ### 20 random re-splits
 
@@ -68,11 +75,11 @@ One split can be lucky. These are mean and 5th-95th percentile over 20 grouped r
 
 | metric | mean | 5th-95th percentile |
 |---|---|---|
-| accuracy | 0.864 | 0.851-0.878 |
-| AI caught | 0.852 | 0.831-0.875 |
-| human flagged | 0.122 | 0.096-0.150 |
-| AUROC | 0.946 | 0.937-0.954 |
-| Claude caught | 0.771 | 0.727-0.806 |
+| accuracy | 0.845 | 0.833-0.863 |
+| AI caught | 0.846 | 0.826-0.874 |
+| human flagged | 0.157 | 0.122-0.192 |
+| AUROC | 0.924 | 0.916-0.936 |
+| Claude caught | 0.810 | 0.784-0.844 |
 
 ### Model families it never saw
 
@@ -80,32 +87,32 @@ Each row trains without that family's AI text, then scores all of that family's 
 
 | left out | AI caught at 0.5 | reads human | AUROC vs test humans |
 |---|---|---|---|
-| anthropic | 11/473 = 0.023 (0.01-0.04) | 452/473 = 0.956 (0.93-0.97) | 0.582 |
-| meta | 116/116 = 1.000 (0.97-1.00) | 0/116 = 0.000 (0.00-0.03) | 0.996 |
-| mistral | 105/114 = 0.921 (0.86-0.96) | 7/114 = 0.061 (0.03-0.12) | 0.957 |
-| mosaic | 77/80 = 0.963 (0.90-0.99) | 1/80 = 0.013 (0.00-0.07) | 0.983 |
-| openai | 160/173 = 0.925 (0.88-0.96) | 6/173 = 0.035 (0.02-0.07) | 0.966 |
+| anthropic | 16/894 = 0.018 (0.01-0.03) | 874/894 = 0.978 (0.97-0.99) | 0.514 |
+| meta | 113/116 = 0.974 (0.93-0.99) | 2/116 = 0.017 (0.00-0.06) | 0.980 |
+| mistral | 98/114 = 0.860 (0.78-0.91) | 14/114 = 0.123 (0.07-0.20) | 0.919 |
+| mosaic | 77/80 = 0.963 (0.90-0.99) | 2/80 = 0.025 (0.01-0.09) | 0.974 |
+| openai | 153/173 = 0.884 (0.83-0.92) | 17/173 = 0.098 (0.06-0.15) | 0.933 |
 
 ### Settings written to blend.json
 
 - features: style + language model; never negative: em_dash_rate, has_contrast, tell_rate, transition_rate, triad_rate
-- threshold_ai = 0.5, threshold_human = 0.290, and a cut and bar of its own for academic (0.26/0.13), email (0.49/0.25), encyclopedia (0.24/0.15), forum (0.62/0.32), literary (0.22/0.13), news (0.79/0.66)
-- 'too predictable' at binoculars < 0.766 flags 5% of human and 25% of AI training sentences of 12+ words; AI/human lift 4.96 train, 3.61 test, so it is kept
+- threshold_ai = 0.5, threshold_human = 0.406, and a cut and bar of its own for academic (0.16/0.07), cover-letter (0.76/0.62), email (0.57/0.28), encyclopedia (0.29/0.19), forum (0.58/0.42), literary (0.30/0.18), news (0.82/0.78)
+- 'too predictable' at binoculars < 0.755 flags 5% of human and 17% of AI training sentences of 12+ words; AI/human lift 3.43 train, 2.27 test, so it is kept
 - 'recalled' (binoculars < 0.3): 0 AI training sentences fall under it
-- habit flags, AI/human rate per sentence on train / test (a flag shows when both are 1.25 or more): stock opener 2.11 / 1.66, list of three 1.35 / 1.58, em dash 0.48 / 0.36, colon reveal 0.84 / 0.98
+- habit flags, AI/human rate per sentence on train / test (a flag shows when both are 1.25 or more): stock opener 1.31 / 0.76, list of three 1.09 / 1.07, em dash 0.35 / 0.16, colon reveal 0.73 / 0.83
 
 Largest weights (+ pushes toward AI):
 
-- log_ppl_observer: +6.46
-- binoculars: -4.07
-- x_entropy: -3.17
-- surprisal_std: -2.56
-- fast_detectgpt: -1.86
-- mattr: +1.73
-- top1_frac: +1.71
-- top10_frac: +1.13
-- paren_rate: -1.03
-- sent_len_mean: -0.85
+- binoculars: -5.22
+- log_ppl_observer: +4.34
+- fast_detectgpt: -3.17
+- x_entropy: -2.78
+- surprisal_std: -2.22
+- mattr: +1.86
+- top1_frac: +1.41
+- paren_rate: -1.10
+- word_len: -0.91
+- log_ppl: +0.79
 
 ## Technical docs (READMEs, guides, API pages)
 

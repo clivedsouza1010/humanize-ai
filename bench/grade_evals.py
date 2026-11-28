@@ -20,14 +20,23 @@ PROSE_LENGTH = (0.7, 1.3)
 MAX_VOICE_DRIFT = 0.22
 
 
+def case_tags(case):
+    prompt = os.path.join(REPO, "evals", case, "prompt.md")
+    if not os.path.exists(prompt):
+        return []
+    match = re.search(r"(?m)^tags:\s*\[([^\]]*)\]", open(prompt).read())
+    return [t.strip() for t in match.group(1).split(",")] if match else []
+
+
 def case_genre(case, draft):
     # the genre the loop runs with: the case's own tag when it has one, else what detect.py reads off the draft
-    prompt = os.path.join(REPO, "evals", case, "prompt.md")
-    tags = []
-    if os.path.exists(prompt):
-        match = re.search(r"(?m)^tags:\s*\[([^\]]*)\]", open(prompt).read())
-        tags = [t.strip() for t in match.group(1).split(",")] if match else []
-    return "docs" if "docs" in tags else detect.pick_genre(draft, "auto")
+    return "docs" if "docs" in case_tags(case) else detect.pick_genre(draft, "auto")
+
+
+def second_opinion_applies(case, genre):
+    # RoBERTa is below chance on docs (AUROC 0.345) and on cover letters (0.233: it flags 86% of real
+    # pre-2022 letters and 48% of Claude's), so SKILL.md doesn't pass or fail a round on it for either
+    return genre != "docs" and "cover-letter" not in case_tags(case)
 
 
 def length_bounds(genre):
@@ -73,7 +82,8 @@ def main():
         # known-human docs flagged against 9% of AI docs caught), and a document takes the highest of its
         # sections, so on docs this check fails the long human rewrites and passes the AI ones. `both` keeps
         # it: the inversion was measured on the docs corpus, and a `both` case is prose with headings.
-        second = [] if genre == "docs" else [
+        # Cover letters are prose and still skip it, for the same reason (see second_opinion_applies).
+        second = [] if not second_opinion_applies(case, genre) else [
             ("final.txt scores under 0.5 on the held-out fakespot RoBERTa detector", after.get("heldout_roberta", 1.0) < 0.5,
              f"RoBERTa {after.get('heldout_roberta', 'not reported')} (draft {before.get('heldout_roberta', 'not reported')})")]
         # SKILL.md's first pass condition is one requirement in three parts: the document verdict, every

@@ -65,7 +65,7 @@ HUMAN_PASS_QUANTILE = 0.80
 # Which human writing a prose text is compared against, by the domain its training rows carry.
 # Docs are left out on purpose: their bar is "where only 2% of AI sections fall", not a human quantile.
 REGISTER_OF = {"news": "news", "abstracts": "academic", "abstract": "academic", "books": "literary", "fiction": "literary",
-               "email": "email", "reddit": "forum", "forum": "forum", "ask": "forum",
+               "email": "email", "cover": "cover-letter", "reddit": "forum", "forum": "forum", "ask": "forum",
                "encyclopedia": "encyclopedia"}
 assert set(REGISTER_OF.values()) == set(REGISTERS), "fit.py and detect.py disagree about the registers"
 REGISTER_CUT_QUANTILE = 0.90
@@ -217,8 +217,8 @@ def register_of(row):
 
 
 def register_thresholds(train, oof):
-    # One cut cannot mean one thing across registers: 0.5 sits at the 63rd percentile of news writers'
-    # scores and above nearly all literary ones, so news prose gets flagged 37% of the time and books almost never.
+    # One cut cannot mean one thing across registers: 0.5 sits near the middle of news writers' scores and
+    # above nearly all literary ones, so news prose gets flagged far more often than books (metrics.md has the rates).
     # Each register with human writing of its own gets the cut and bar its own writers put there.
     out = {}
     for name in sorted(set(REGISTER_OF.values())):
@@ -351,7 +351,7 @@ def fit_genre(cfg, rows, all_sections, extra, out):
                 f"A register's cut is the score {round((1 - REGISTER_CUT_QUANTILE) * 100)}% of its own human writers land above out of fold, "
                 f"and its bar the score {round(HUMAN_PASS_QUANTILE * 100)}% of them land under. `detect.py --register NAME` uses that pair. "
                 "Without it the pooled 0.5 and bar above apply, and so they do for the registers with no human writing here "
-                "(reviews, blog posts, cover letters, talk abstracts, social posts).", "",
+                "(reviews, blog posts, talk abstracts, social posts).", "",
                 "| register | human rows | cut | bar | human flagged 0.5 -> cut | AI rows | AI caught 0.5 -> cut |", "|---|---|---|---|---|---|---|"]
 
         def move(probs, cut):
