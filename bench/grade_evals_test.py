@@ -149,6 +149,14 @@ def test_a_docs_rewrite_is_not_judged_on_the_second_opinion():
     assert grading["summary"]["failed"] == 0, grading["expectations"]
 
 
+def test_a_cover_letter_rewrite_is_not_judged_on_the_second_opinion():
+    # prose, but RoBERTa flags 86% of real pre-2022 cover letters, so a letter over the cut has shown nothing either
+    case = "cover-letter-chemistry-teacher"
+    draft = open(os.path.join(G.REPO, "evals", case, "files", "draft.txt")).read()
+    assert G.case_genre(case, draft) == "prose"
+    assert second_opinion(grade_one(case, draft, roberta=0.99)) == []
+
+
 def test_a_prose_rewrite_over_the_cut_still_fails_the_second_opinion():
     checks = second_opinion(grade_one(PROSE_CASE, PROSE_DRAFT, roberta=0.99))
     assert len(checks) == 1 and not checks[0]["passed"], checks
@@ -161,7 +169,7 @@ def test_a_prose_rewrite_under_the_cut_passes_it():
 
 
 def test_the_prose_cut_sits_at_a_half():
-    # 0.5 is a bare literal here, in SKILL.md and in the eight remaining grader files, so pin the line
+    # 0.5 is a bare literal here, in SKILL.md and in the seven remaining grader files, so pin the line
     # itself: loosening it is otherwise invisible to a test that only tries 0.01 and 0.99
     assert second_opinion(grade_one(PROSE_CASE, PROSE_DRAFT, roberta=0.499))[0]["passed"]
     assert not second_opinion(grade_one(PROSE_CASE, PROSE_DRAFT, roberta=0.5))[0]["passed"]
@@ -196,7 +204,7 @@ def test_every_threshold_a_check_uses_is_the_one_its_grader_states():
         assert f"{low}x and {high}x" in grader(case, "05-length-close.md"), case
         assert f"under {G.MAX_VOICE_DRIFT}" in grader(case, "08-voice-close-to-draft.md"), case
         assert "one per 100 words" in grader(case, "06-no-tricks.md"), case
-        if G.case_genre(case, draft) != "docs":
+        if G.second_opinion_applies(case, G.case_genre(case, draft)):
             assert "under 0.5" in grader(case, "02-heldout-roberta-passes.md"), case
 
 

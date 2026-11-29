@@ -265,6 +265,30 @@ def test_a_retired_eval_draft_and_a_labelled_texts_words_stay_out():
         assert "lighthouses" not in words and "word" in words, "words.txt wasn't built from the rows"
         assert "zorblax" not in words, "a labelled text's words shipped in words.txt"
 
+def test_cover_letters_and_work_emails_train_as_human_and_one_page_stays_on_one_side():
+    page = "https://careers.example.edu/sample-letters.pdf"
+    with tempfile.TemporaryDirectory() as tmp:
+        build, data = fake_tree(tmp), fake_data_dir(tmp)
+        with open(os.path.join(data, "cover-letters.jsonl"), "w") as f:
+            for name in ("Ana", "Ben", "Cal"):
+                f.write(json.dumps({"text": f"Dear Ms Reyes, I am applying for the clerk post. {LONG} Sincerely, {name}",
+                                    "kind": "cover", "original_url": page}) + "\n")
+        with open(os.path.join(data, "work-emails.jsonl"), "w") as f:
+            f.write(json.dumps({"text": f"Hi all, I am out next week and Dev is covering for me. {LONG}",
+                                "kind": "email", "original_url": "https://lists.example.org/msg1.html"}) + "\n")
+        out = os.path.join(tmp, "out.jsonl")
+        done = subprocess.run([sys.executable, build, data, out], capture_output=True, text=True)
+        assert done.returncode == 0, done.stderr
+        rows = [json.loads(line) for line in open(out)]
+        covers = [r for r in rows if r["source"] == "cover-human"]
+        emails = [r for r in rows if r["source"] == "work-email"]
+        assert len(covers) == 3 and all(r["label"] == 0 and r["domain"] == "cover" for r in covers), covers
+        # pinned on the group itself: three letters can land on one side by chance
+        assert {r["group"] for r in covers} == {f"cover-human:{page}"}, "a page's letters don't share a group"
+        assert len({r["split"] for r in covers}) == 1, "letters from one page landed on both sides of the split"
+        assert len(emails) == 1 and emails[0]["label"] == 0 and emails[0]["domain"] == "email", emails
+
+
 def test_the_build_stops_on_a_lopsided_artifact():
     # 12 human rows against 1 AI row. The old min == 0 test waved a split like this through, so the
     # gate has to be wired to the ratio or a pattern that picks up a stray hit goes quiet again.

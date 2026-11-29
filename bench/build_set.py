@@ -1,4 +1,4 @@
-# Merge RAID, HC3 Reddit, Enron emails, Hacker News, Wikipedia, docs and Claude samples into one labelled set with a fixed split.
+# Merge RAID, HC3 Reddit, Enron and workplace emails, cover letters, Hacker News, Wikipedia, docs and Claude samples into one labelled set with a fixed split.
 # Usage: python build_set.py DATA_DIR OUT.jsonl
 import glob
 import hashlib
@@ -176,6 +176,16 @@ def main():
     wikipedia = os.path.join(data_dir, "wikipedia.jsonl")
     if os.path.exists(wikipedia):
         rows += [json.loads(line) for line in open(wikipedia)]
+    # Cover letters and workplace emails from before ChatGPT, taken from university, government and public
+    # mailing-list archives. Until these, the only human email was Enron's and no cover letter had a human side.
+    # A page's letters share a group, so one PDF never sits on both sides of the split.
+    for name, source in (("cover-letters.jsonl", "cover-human"), ("work-emails.jsonl", "work-email")):
+        path = os.path.join(data_dir, name)
+        if os.path.exists(path):
+            for line in open(path):
+                item = json.loads(line)
+                rows.append({"text": item["text"], "label": 0, "source": source, "model": "human",
+                             "domain": "cover" if item["kind"] == "cover" else "email", "group": f"{source}:{item['original_url']}"})
     for name, source in [("npm-docs.jsonl", "npm"), ("npm-docs-popular.jsonl", "npm-popular")]:
         path = os.path.join(data_dir, name)
         if os.path.exists(path):
@@ -225,7 +235,7 @@ def main():
     # Each generation round is its own source. Appending to an existing file would read as
     # nothing new to the retrain gate, which only refits a genre that has an unseen source.
     for name, source in (("default-docs.jsonl", "claude-default"), ("default-prose.jsonl", "claude-default"),
-                         ("default-prose-2.jsonl", "claude-default-2")):
+                         ("default-prose-2.jsonl", "claude-default-2"), ("default-prose-3.jsonl", "claude-default-3")):
         path = os.path.join(data_dir, name)
         if not os.path.exists(path):
             continue

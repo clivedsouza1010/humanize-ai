@@ -27,6 +27,8 @@ No dataset is redistributed here. There are short quotes in `bench/REPORT.md`, a
 | [RAID](https://huggingface.co/datasets/liamdugan/raid) | human and AI text across several registers | MIT on its dataset card. Its human news text is 2004-05 BBC copy, and the original BBC dataset is offered for non-commercial research use. Its book text is plot summaries from Wikipedia (the CMU Book Summary Dataset), CC BY-SA. |
 | [HC3](https://huggingface.co/datasets/Hello-SimpleAI/HC3), reddit_eli5 | human Reddit answers and ChatGPT answers | CC BY-SA 4.0. HC3 lists the ELI5 source as BSD. |
 | [AESLC](https://huggingface.co/datasets/Yale-LILY/aeslc) | human email (Enron) | Listed as unknown on its dataset card. |
+| Sample cover letters on university, college, library and government career pages, read from Internet Archive snapshots, and two from the SkillsCommons open-courseware library, all dated 2022-10-31 or earlier | human cover letters | Each site's own terms. |
+| Public mailing-list archives (Apache, Python, GNOME, KDE, Debian, Fedora, Wikimedia, W3C, OpenStack, OpenStreetMap and university lists), and staff emails, sample emails and public-records releases on university, school-district and government sites, all dated 2022-10-31 or earlier | human work email | Each archive's or site's own terms. |
 | Hacker News, through Algolia's HN Search API, with account ages from the official API | human forum comments and posts | Y Combinator's terms of use. |
 | Wikipedia, revisions from 2023 on | human article prose | CC BY-SA 3.0 or 4.0, depending on when the text was written. |
 | npm package READMEs | human docs | Each package's own licence, or none. |

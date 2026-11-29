@@ -78,8 +78,8 @@ def test_docs_get_no_register_cuts():
 
 
 def test_a_register_with_no_human_writing_gets_no_cut():
-    # blog posts, cover letters, talk abstracts and social posts are AI-only in this set
-    train = rows("blog", 0, 200) + rows("cover", 0, 200, start=200)
+    # blog posts, talk abstracts and social posts are AI-only in this set
+    train = rows("blog", 0, 200) + rows("talk", 0, 200, start=200)
     assert F.register_thresholds(train, oof_for(train, lambda r: 0.3)) == {}
 
 

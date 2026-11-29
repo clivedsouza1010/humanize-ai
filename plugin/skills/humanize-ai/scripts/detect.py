@@ -130,9 +130,9 @@ RECALLED = 0.30
 MIN_VERDICT_WORDS = 80
 DRIFT_SMOOTH = 0.5
 # A caller can name the register a prose text belongs to, and each one is judged against its own
-# writers. One cut can't mean one thing: 0.5 sits at the 63rd percentile of news writers' scores
+# writers. One cut can't mean one thing: 0.5 sits near the middle of news writers' scores
 # and above nearly all literary ones. Only registers with human text to compare against are here.
-REGISTERS = ("academic", "email", "encyclopedia", "forum", "literary", "news")
+REGISTERS = ("academic", "cover-letter", "email", "encyclopedia", "forum", "literary", "news")
 STRUCTURE = re.compile(r"(?m)^#{1,6} \S|^\S.*\n(?:={3,}|-{3,})[ \t]*$")
 # GitHub community-health files are docs whatever their content; any other .md may be a post or a draft
 COMMUNITY_DOC = re.compile(
