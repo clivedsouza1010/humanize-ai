@@ -43,7 +43,7 @@ Read these fields:
 - `rewriter_sign`: prose of 150 words or more with no commas at all. None of the AI texts in the training data do this. About 1 long human post in 115 does, and so does the free humanize.ai rewriter, which stripped every comma from both texts tried. It doesn't change the score. Tell the user the text may have been through a rewriting tool, and that a low score on it means less than usual.
 - `human_bar`: the score a text has to stay under for `verdict: human`.
 - `ai_bar`: the score at which the verdict turns `ai`, and `register`: the register it was judged against, if you named one.
-- `voice_pushes_ai`: for docs, the function-word patterns pushing this section toward AI, strongest first, as pattern, count and push. `...` is any other word, `(sentence start)` is the start of a sentence and `(name)` is a name or code. `(sentence start) ...` counts imperatives and fragments like "Needs Node 18", so it can stay on top of a doc that's fine.
+- `voice_pushes_ai`: for docs, the function-word patterns pushing this section toward AI, strongest first, as pattern, count and push. The push is how much lower the section's logit would be with one fewer of that pattern. `...` is any other word, `(sentence start)` is the start of a sentence and `(name)` is a name or code. To rewrite a doc, use `price.py` (see "Technical docs" below), which also prices the words a section is missing.
 - `not_read`: words the scorer skipped, such as table cells or HTML comments. Mention it when it's a large part of the file.
 - `voice_drift`: from `--compare` only. How far the rewrite's function words have moved from the draft's, in nats, as reverse KL. 0 means the text is unchanged. Read it next to the score, never alone: across 108 graded runs the score bought per unit of drift is flat to about 0.15 and halves after it, so drift past that is paying more for less. Two things it is **not**. It does not detect AI: on 4,307 matched items, a ChatGPT answer was further from a human answer than a second human answer only 46% of the time. And it cannot tell one author from another at normal lengths: two halves of a single human document differ by 0.26-0.42, which is wider than any rewrite in the graded set. It only means something comparatively, between rewrites of the same draft.
 
@@ -161,20 +161,46 @@ A run is evidence, not a label. The draft has an author only the user can state,
 
 Docs always run the full loop, to the bar, whatever the first score says. Here passing comes before how the doc reads, unlike prose. The docs `human_bar` is much lower than the prose one, so `verdict: human` takes more work.
 
-The docs detector reads function words, so most rounds have no flagged sentences and the advice to touch only flagged sentences doesn't apply. Steer by `voice_pushes_ai` in each section, and use the moves under "Technical docs" in the guide. Change a few things a round: moves that fix one pattern often add the next, and a round of many edits won't show which one worked.
+The docs detector reads function words, so most rounds have no flagged sentences and the advice to touch only flagged sentences doesn't apply. A few edits a round won't get there either. A section at 0.95 sits about 5.4 logits over the bar. One function-word edit is worth 0.1 to 0.4 of a logit, and the AI lean is spread over most sentences, so passing takes roughly one edit per sentence in every section over the bar. `scripts/price.py` prices those edits exactly and picks them. It computes the detector's own number in under a second and needs no scorer:
 
-It's the same loop, with these changes:
+```bash
+P=${CLAUDE_SKILL_DIR}/scripts/price.py
+$PY $P rN.txt --draft r0.txt --genre docs > price.json
+```
+
+Pass the genre step 1 gave the draft. A round file has lost the name that may have made it docs. For `both`, `price.py` prices only the docs half, so keep scoring with `detect.py`.
+
+`price.json` lists each section over the bar, or under it by less than 0.3 logits (`over_bar` says which). For each one it gives where it starts and ends, `logits_to_go`, and every sentence that adds toward AI, most first. It also gives the exact change from one more of each human-side pattern (`one_more_of`) and one fewer of each AI-side one (`one_less_of`). Those are the pattern on its own. Adding a word also adds the pairs around it, so a real edit usually moves the score more than the listed number.
+
+From round 2 on, each round goes like this:
+
+1. Run `price.py` on the round.
+2. For every sentence in a section over the bar, write two or three alternatives the author could have written. The lean is spread out, so the top few sentences alone won't close the gap. Use the moves under "Technical docs" in the guide. Each alternative keeps the sentence's facts, code, names and links exactly, and must be one you'd ship on its own: `--try` picks on score alone, so it takes the stiffest one if that scores best. Put them in `edits.txt`:
+   - a line starting `= ` with the text copied exactly from the round's file, on one line even where the file wraps it. Copy it from the file, not from `price.json`, which shows sentences with the markup removed. It can cover two sentences, to offer a join. For a list item, leave out the `- `. Text that appears more than once in the file needs a neighbouring sentence to make it unique.
+   - one `+ ` line per alternative.
+   - a blank line before the next sentence.
+3. Run `$PY $P rN.txt --draft r0.txt --genre docs --try edits.txt --out rN+1.txt`. It keeps the fewest alternatives that bring every section 0.3 logits under the bar and leaves every other sentence as it was. It never keeps one that pushes `length_ratio` outside 0.85-1.15 or `voice_drift` over 0.22, or that cuts a section under the 120 words the detector counts. It refuses alternatives that change code, inline code, or a link's text or where it points. The margin is there because a pass sitting right at the bar is lost to the first editor's fix.
+4. If `still_over` comes back, the alternatives weren't enough. Write more for the sentences in those sections, including some that carry the words `one_more_of` names, and run it again. That counts as the next round.
+5. Score and compare the new round as in step 5 above, and read every sentence `--try` changed. Put back any that reads wrong or shifts a fact, then price it again. That is still the same round. `--compare` can't see a claim widened, a referent gone vague ("It has been deleted" after two nouns) or "the same key" cut to "a key", and the test runs found all three in sentences `--try` chose.
+
+To see what `--try` made of each alternative, or what an editor's fix at step 8 costs, put the fixes in the same `= ` / `+ ` form and run `$PY $P rN.txt --draft r0.txt --genre docs --each fixes.txt`. It prices every alternative on its own against the file, without changing it: `passes` says whether the doc would still be under the bar and inside the length and drift rules, and `logits_under_bar` how much room it leaves. Fixes that each pass alone can add up past the bar, so apply the ones you keep and price the file again.
+
+In a doc over about 300 words the section count is the word count over 300, rounded, and the splits move with it. A fix that adds or cuts a few words can re-split the doc and move every section's score, so always price the whole file after a fix, not just the section you touched.
+
+It's the same loop otherwise, with these changes:
+
+- Before round 1, if the user caps the length near or under the draft's, or wants sentences kept word for word, tell them the bar may be out of reach. Passing rounds came out a median 1.10x the draft's length.
 
 - Keep the fresh write in step 3, but leave short fragments and lead-ins like "Install it:" as they are. Blind readers ranked it above a round 1 of small edits to the draft, which came out choppy.
-- At step 8 a pass comes first. If an editor's fix costs the pass, find another wording that keeps it, and hand over a passing version. Facts, code, length, drift and the no-added-links check still can't be traded for a pass. Rescoring those fixes doesn't count toward the 5 rounds.
+- At step 8 a pass comes first. If an editor's fix costs the pass, find another wording that keeps it (`--each` prices them), and hand over a passing version. The 0.3 margin is for `--try`; the handover only has to be under the bar. Facts, code, length, drift and the no-added-links check still can't be traded for a pass. Rescoring those fixes doesn't count toward the 5 rounds. If no round passed, keep every section that was under the bar under it while you fix.
 - Read step 8 closely on claim strength. `--compare` can't see "is one of" softened to "can be", or a sequence the draft never claimed, and small edits made both happen.
 - When you hand it over, say a pass can read worse than the draft: in every blind test here, readers picked the draft.
-- Rewrite only the prose. Code blocks, commands, file paths, API, function and option names, version numbers, URLs and tables stay exactly as they are. `--compare` reports `code_blocks_changed` and `code_blocks_added`, and a round only passes when both are 0.
+- Rewrite only the prose. Code blocks, commands, file paths, API, function and option names, version numbers, URLs and tables stay exactly as they are. `--compare` reports `code_blocks_changed` and `code_blocks_added`, and a round only passes when both are 0. It leaves both out when neither file has a code block. Tables never reach the scorer, so check them by eye.
 - Keep the precise technical word. In docs, "peer dependency" or "idempotent" is the plain word; swapping it for something vaguer makes the doc worse and doesn't read as more human.
 - Don't invent limitations, version history, benchmarks or "we tried X" stories to make it sound lived-in. Those are facts.
 - Keep a terse doc terse. The easy way to pass is padding, and blind judges marked padded docs down hard. Fix flagged sentences by rewording or joining them, not by adding explanations. For docs a round passes only if `length_ratio` is between 0.85 and 1.15, not 0.7 to 1.3.
-- If 5 rounds don't reach the bar inside those limits, hand over the EARLIEST round that keeps the facts and the code, not the one that scored closest, and say what it scored. Rounds are not free: the extra rounds buy score at the cost of the writing, and how much score they buy does not predict how much writing they cost (Spearman -0.04 over 40 pairs). So a round that got closer is not a better thing to hand over.
-- For a long document, rewrite only the sections whose verdict isn't `human`, then score the whole file again at the end.
+- If 5 rounds don't reach the bar inside those limits, hand over the round with the LOWEST score among those that keep every fact and the code and meet the length, drift and link rules. Say what it scored and which sections are still over. This is the opposite of the prose rule in step 8, because for docs the pass comes first: a later round reads a little worse, and handing over round 1 threw away most of what the loop had gained.
+- For a long document, rewrite only the sections whose verdict isn't `human`, then score the whole file again at the end. `price.py` only lists those sections, plus any inside the margin.
 - Read "Technical docs" in the guide for the tells that are specific to docs.
 
 ## Rules for the rewrite

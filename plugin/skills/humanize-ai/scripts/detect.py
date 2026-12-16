@@ -564,8 +564,10 @@ def voice_score(terms, table):
 def voice_drift(original, rewrite, closed):
     # how far the rewrite's function words have moved from the draft's, in nats
     # the draft is the reference: what costs is mass the rewrite puts on patterns the draft never used
-    draft = voice_terms(canon(prepare(original)), closed)
-    new = voice_terms(canon(prepare(rewrite)), closed)
+    return term_drift(voice_terms(canon(prepare(original)), closed), voice_terms(canon(prepare(rewrite)), closed))
+
+
+def term_drift(draft, new):
     vocab = set(draft) | set(new)
     if not vocab:
         return 0.0
@@ -582,11 +584,16 @@ def voice_drift(original, rewrite, closed):
 
 
 def voice_pushes(terms, table, top=8):
-    # what's pushing a section toward AI, strongest first, so a rewrite has something to aim at when no sentence is flagged
-    known = [(table["weights"][t], 1 + math.log(n), t, n) for t, n in terms.items() if t in table["weights"]]
-    norm = math.sqrt(sum(v * v for _, v, _, _ in known)) or 1.0
-    hits = sorted(((w * v / norm, t, n) for w, v, t, n in known if w > 0 and (t == "<s> _" or any(p not in ("<s>", "_", "#") for p in t.split()))), reverse=True)
-    return [f"{t.replace('<s>', '(sentence start)').replace('#', '(name)').replace('_', '...')} x{n} (+{push:.2f})" for push, t, n in hits[:top]]
+    # what's pushing a section toward AI: the exact drop in its logit from one fewer of each pattern
+    score = voice_score(terms, table)
+    hits = []
+    for t, n in terms.items():
+        if table["weights"].get(t, 0) > 0 and (t == "<s> _" or any(p not in ("<s>", "_", "#") for p in t.split())):
+            fewer = terms.copy()
+            fewer[t] -= 1
+            hits.append((score - voice_score(+fewer, table), t, n))
+    hits.sort(reverse=True)
+    return [f"{t.replace('<s>', '(sentence start)').replace('#', '(name)').replace('_', '...')} x{n} (+{push:.2f})" for push, t, n in hits[:top] if push > 0]
 
 
 def external_links(markdown):
