@@ -67,6 +67,9 @@ PROVENANCE = {"ai": 1, "human": 0}
 # that. The before-training numbers are in REPORT.md, and the 168 pre-policy control docs in
 # pr-control.jsonl stay out of the set, so bench/holdouts.py still has a baseline for these nine projects.
 PR_HELD_BACK = set()
+# A ban covers every doc wherever the project keeps them, like Bridgetown's _docs/ and _posts/. The fetcher
+# already applied the skip rules, so both sides keep its type rather than the path rule's.
+BAN_SOURCES = {"gh-ban", "gh-paired-ban"}
 
 
 def detokenize(text):
@@ -139,7 +142,7 @@ def github_rows(path, label, source):
         if label is None:
             if item["repo"] in PR_HELD_BACK:
                 continue
-        elif not doc_type(item["path"]) or item.get("window") in KEPT_BACK:
+        elif not (source in BAN_SOURCES or doc_type(item["path"])) or item.get("window") in KEPT_BACK:
             continue
         # only the AI side of a provenance source trains: its human side is one doc, which is not a label
         if label is None and side == 0:
@@ -208,7 +211,10 @@ def main():
                 rows.append(row)
     for name, label, source in (("human.jsonl", 0, "gh-human"), ("recent.jsonl", 0, "gh-2023"), ("ai.jsonl", 1, "gh-ai"),
                                 ("paired.jsonl", 1, "gh-paired"), ("workhorse.jsonl", 0, "gh-workhorse"),
-                                ("pr-docs.jsonl", None, "gh-declared")):
+                                ("pr-docs.jsonl", None, "gh-declared"),
+                                # docs gained after a project's ban on AI contributions took effect, from projects that
+                                # aren't in the held-out policies.json, plus Claude's docs on the same projects
+                                ("ban-train.jsonl", 0, "gh-ban"), ("paired-ban.jsonl", 1, "gh-paired-ban")):
         path = os.path.join(data_dir, "github", name)
         if os.path.exists(path):
             rows += github_rows(path, label, source)

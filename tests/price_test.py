@@ -1,5 +1,6 @@
 # Tests for price.py. Plain asserts, no test dependency. Uses the live blend.json's docs table.
 # Usage: ~/.cache/humanize/venv/bin/python price_test.py
+import itertools
 import json
 import math
 import os
@@ -251,9 +252,15 @@ def test_a_section_under_the_bar_but_inside_the_margin_is_still_reported():
           "Every product gets its own key, so no two pages ever share one.",
           "The store keeps one entry per prompt, and the entry stays until the stock changes.",
           "A miss falls back to the default list.", "The key changes when the title does."]
-    doc = "# Cache\n\n" + " ".join((human * 2)[:4] + ai) + "\n"
-    z = P.evaluate(doc, DOCS)["counted"][0]["z"]
-    assert P.logit(DOCS["threshold_human"]) - P.MARGIN < z < P.logit(DOCS["threshold_human"]), z
+    # every retrain moves a mix's score, so look for one inside the margin rather than fixing it here
+    bar = P.logit(DOCS["threshold_human"])
+    mixes = ("# Cache\n\n" + " ".join((human * 3)[:h] + list(some) + ai[-1:]) + "\n"
+             for h in range(7) for k in range(len(ai)) for some in itertools.combinations(ai[:-1], k))
+    # the middle of the margin, so the small edit below can't push it out either side
+    scored = [(abs(s["z"] - (bar - P.MARGIN / 2)), d) for d in mixes for s in P.evaluate(d, DOCS)["counted"][:1]
+              if bar - P.MARGIN < s["z"] < bar]
+    doc = min(scored)[1] if scored else None
+    assert doc, "no mix of these sentences lands inside the margin under this blend; add sentences to the lists"
     with tempfile.TemporaryDirectory() as folder:
         cur = write(folder, "r1.md", doc)
         edits = write(folder, "edits.txt", f"= {ai[-1]}\n+ {ai[-1].replace('does', 'changes')}\n")

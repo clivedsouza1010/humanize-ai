@@ -144,7 +144,7 @@ Give the user the final text, then a short table:
 
 Be straight about what a pass means. It passed these detectors. Turnitin, GPTZero and Grammarly are trained differently and can disagree, and the repo's `bench/REPORT.md` shows this blend catches much less AI text from model families it wasn't fitted on. A pass here says nothing about other detectors, so don't suggest it does.
 
-A docs verdict needs the same care. The docs detector reads the voice coding agents have had since about the start of 2026. It misses most AI docs from 2025 and could miss the next model's. On 2024-26 docs from projects that ban AI it calls about 1 doc in 8 AI, so a terse or heavily copy-edited human doc can get flagged. Say so when you report one.
+A docs verdict needs the same care. The docs detector reads the voice coding agents have had since about the start of 2026. It misses most AI docs from 2025 and could miss the next model's. On 2024-26 docs from projects that ban AI it calls about 1 doc in 9 AI, so a terse or heavily copy-edited human doc can get flagged. Say so when you report one.
 
 Then record the run. Every humanize leaves a row behind, and that row is how the skill compounds without ever grading its own homework:
 

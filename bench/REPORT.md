@@ -1,6 +1,6 @@
 # How well humanize works
 
-Short version: on prose the detector is right about 85 times in 100, and flags about 1 human text in 6. On technical docs it's right about 96 times in 100 on its test split, but that split sets people from 2024 or earlier against AI from 2025-26. On recent docs from projects that ban AI it calls about 1 doc in 8 AI. The 1 in 6 is an average: at a single cut it is about 1 in 2 for news writing, 3 in 10 for cover letters and 1 in 23 for literary writing. Each register's own cut is set where 1 in 10 of its writers in the training set land above it, and that doesn't hold for every new text: on held-back samples from other sites, `--register cover-letter` still calls 4 of 12 real letters AI and `--register email` 7 of 11 emails. Not 98 either way. Claude writing in its default style is the hardest case for prose: it is caught about three times in four, against 86-96% under a house style guide. The rewrite loop gets most Claude drafts under the bar without inventing anything.
+Short version: on prose the detector is right about 85 times in 100, and flags about 1 human text in 6. On technical docs it's right about 96 times in 100 on its test split, but that split sets people from 2024 or earlier against AI from 2025-26. On recent docs from projects that ban AI it calls about 1 doc in 9 AI. The 1 in 6 is an average: at a single cut it is about 1 in 2 for news writing, 3 in 10 for cover letters and 1 in 23 for literary writing. Each register's own cut is set where 1 in 10 of its writers in the training set land above it, and that doesn't hold for every new text: on held-back samples from other sites, `--register cover-letter` still calls 4 of 12 real letters AI and `--register email` 7 of 11 emails. Not 98 either way. Claude writing in its default style is the hardest case for prose: it is caught about three times in four, against 86-96% under a house style guide. The rewrite loop gets most Claude drafts under the bar without inventing anything.
 
 `metrics.md` has the full tables for the detector in use and is rewritten on every promotion, so if the two ever disagree, trust `metrics.md`. This file explains them.
 
@@ -9,7 +9,7 @@ Short version: on prose the detector is right about 85 times in 100, and flags a
 There are two, picked by genre (see SKILL.md):
 
 - **Prose** is a logistic regression over 26 signals. 10 come from two small language models (Qwen2.5-1.5B base and instruct): Binoculars, Fast-DetectGPT, perplexity and how evenly predictable the sentences are. 16 come from writing style: tell words, "it's not X, it's Y" frames, lists of three, sentence length spread, word variety and so on.
-- **Docs** reads function words. It masks every content word, keeps about 250 function words and the punctuation, and scores the one- and two-word patterns left over with a table of 1,360 weights. A doc that links out a lot gets a credit, because people link out and agents mostly don't. The language models only spot known text here: on docs their scores drift with the calendar. "The docs rebuild" below has the evidence.
+- **Docs** reads function words. It masks every content word, keeps about 250 function words and the punctuation, and scores the one- and two-word patterns left over with a table of 1,438 weights. A doc that links out a lot gets a credit, because people link out and agents mostly don't. The language models only spot known text here: on docs their scores drift with the calendar. "The docs rebuild" below has the evidence.
 
 In prose, the AI-tell signals can only push toward "AI", so a rewrite can't pass by adding tells. The docs table has no such rule: 44% of its weights lean human, which is what makes it good and what makes it easier to game.
 
@@ -17,11 +17,11 @@ Measured on held-out text (mean over 20 random grouped re-splits, 5th-95th perce
 
 | | prose | docs |
 |---|---|---|
-| accuracy | 0.845 (0.833-0.863) | 0.960 (0.948-0.970) |
-| AI text caught | 0.846 (0.826-0.874) | 0.864 (0.821-0.898) |
-| human text wrongly flagged | 0.157 (0.122-0.192) | 0.005 (0.001-0.008) |
-| AUROC | 0.924 (0.916-0.936) | 0.982 (0.974-0.991) |
-| Claude text caught | 0.810 (0.784-0.844) | 0.979 (0.968-0.989) |
+| accuracy | 0.845 (0.833-0.863) | 0.960 (0.948-0.974) |
+| AI text caught | 0.846 (0.826-0.874) | 0.867 (0.836-0.907) |
+| human text wrongly flagged | 0.157 (0.122-0.192) | 0.005 (0.002-0.009) |
+| AUROC | 0.924 (0.916-0.936) | 0.983 (0.970-0.993) |
+| Claude text caught | 0.810 (0.784-0.844) | 0.981 (0.962-0.994) |
 
 The prose numbers count only texts of 80 words or more, the ones that get a verdict.
 
@@ -30,12 +30,12 @@ The prose numbers count only texts of 80 words or more, the ones that get a verd
 | docs | docs scored | called AI | sections flagged |
 |---|---|---|---|
 | new docs, Jun 2024 to Jun 2025, same TS and React repos | 482 | 4.4% | 2.7% |
-| 17 projects that ban AI, 2024-26 | 126 | 11.9% | 10.9% |
-| 8 projects that require AI disclosure, 2025-26 | 124 | 34.7% | 44.6% |
-| Homebrew PRs that disclosed AI, 2026 | 61 | 77.0% | 77.5% |
+| 17 projects that ban AI, 2024-26 | 126 | 11.1% | 10.5% |
+| 8 projects that require AI disclosure, 2025-26 | 124 | 33.1% | 43.6% |
+| Homebrew PRs that disclosed AI, 2026 | 61 | 73.8% | 76.2% |
 | labelled docs, trained without them | 11 | 11 of 11 | 38 of 38 |
 
-The ban row is the nearest thing here to a false-alarm rate for people writing today, and it's about 20 times the test split. It's lumpy: Servo's book 4%, Cataclysm 5%, p5.js and Immich 0, against MonoGame 28% and homepage 19%. The spread is not evidence that anyone broke a rule. Three of the 21 docs flagged before the cut was raised were set aside, two bot-generated and one crediting AI, and from here I can't tell a false alarm from AI use in the rest. The 0.7 cut was chosen using the 2024, ban and Homebrew rows, so those aren't fully untouched. A cut of 0.6 calls 15% of ban docs and 90% of Homebrew's AI, 0.75 calls 9% and 69%.
+The ban row is the nearest thing here to a false-alarm rate for people writing today, and it's about 20 times the test split. It's lumpy: Servo's book 4%, Cataclysm, p5.js and Immich 0, against MonoGame 28% and homepage 19%. The spread is not evidence that anyone broke a rule. Three of the 21 docs flagged before the cut was raised were set aside, two bot-generated and one crediting AI, and from here I can't tell a false alarm from AI use in the rest. The 0.7 cut was chosen using the 2024, ban and Homebrew rows, so those aren't fully untouched. A cut of 0.6 calls 15% of ban docs and 90% of Homebrew's AI, 0.75 calls 9% and 69%.
 
 Claude prose by style, on the held-out split:
 
@@ -75,8 +75,8 @@ Until 2026-11-15 the prose set also held 300 Yelp reviews. Yelp's dataset terms 
 - **Default-style Claude prose.** Prose written without a style guide is caught 57-95% of the time depending on the model and the batch, so read it as "about three in four". The weakest is Fable's in the newest batch, at 57%. Modern Claude's plain default prose is simply hard for this detector.
 - **New model families.** Trained without Claude, the prose blend catches 2% of Claude text. Each 2023 family left out is still caught 86-97% of the time, because they write alike and Claude doesn't. A very different new model will mostly slip through. For docs, see "Unseen tools" below.
 - **Genres with no human samples.** There are no human reviews, LinkedIn posts, talk abstracts or student essays. False alarms on those are unmeasured. Cover letters have 213 human rows since 2026-11-28, and the detector is still weak on them (see "Cover letters and work email"). Forum and discussion prose now has 260 real 2024-26 examples. Docs now have human guides, contributing guides, changelogs and blog posts from 279 repos, but security pages are still thin at 13 held-out human sections.
-- **It reads one voice.** AI-credited docs caught by half-year: 2025H1 0 of 11, 2025H2 3 of 15, 2026H1 25 of 38, 2026H2 31 of 37. Trained on 2026 text it mostly misses 2025 text, and on 2023 chat-model prose it's at chance (AUROC 0.48). A model that goes back to "will be" and "of the" would slip through, and the next voice might too. Retrain every few months with fresh `fetch_github_docs.py ai` data.
-- **Unseen tools.** Trained without that tool's AI docs, it catches Cursor 80%, Codex 98%, Copilot 45%, Devin 47%, Gemini 41%, and Claude 58%. Those rows are all the same era, so they don't show what a new model will do. Devin and Gemini rest on 66 and 27 sections.
+- **It reads one voice.** AI-credited docs caught by half-year: 2025H1 0 of 11, 2025H2 3 of 15, 2026H1 24 of 38, 2026H2 31 of 37. Trained on 2026 text it mostly misses 2025 text, and on 2023 chat-model prose it's at chance (AUROC 0.48). A model that goes back to "will be" and "of the" would slip through, and the next voice might too. Retrain every few months with fresh `fetch_github_docs.py ai` data.
+- **Unseen tools.** Trained without that tool's AI docs, it catches Cursor 78%, Codex 98%, Copilot 45%, Devin 47%, Gemini 37%, and Claude 55%. Those rows are all the same era, so they don't show what a new model will do. Devin and Gemini rest on 66 and 27 sections.
 - **Terse writers.** People who write present tense, active voice, no padding sit nearer the AI voice. In the rebuild's checks, a rule-based copy edit with no AI in it (serial commas, present tense, second person) tripled false alarms.
 - **Link credit.** A section pasted without its doc, or text with the links stripped, gets no credit. Adding links by hand beats it, so `--compare` rejects a rewrite that adds any.
 - **Who it's unfair to.** Non-native English writers and very formal human writing score more AI-like. Never use a score as proof someone used AI.
@@ -588,6 +588,85 @@ trains, and the prose blend carries no ngram table, so the scorer would raise on
 the per-project table in `holdouts.py` has to be read for that, and it is where `hister` at 0.417 and
 `earthaccess` at 0.214 came from. And it only guards `docs`.
 
+## Recent human docs from projects that ban AI (2026-12-16)
+
+The docs detector's human side mostly predates 2023. This round trained it on docs written since, from
+projects that ban AI contributions, with Claude's docs on the same projects beside them. The gate promoted
+it, and almost nothing held out moved. Why it didn't is the useful part.
+
+**What went in.** A third search, skipping the 505 repos already screened, found 92 candidates. 86 failed the
+usual checks, most for having no new prose markdown since the ban and 15 for shipping agent files. Each doc
+taken from the six that passed was checked on its own: created after the ban in that repo rather than renamed
+from an older path, every commit author read, and no AI trailers. aerynOS was then left out, its post-ban
+window being mostly pages merged in from an older repo, and two more failed the check below, which leaves 49
+docs: sass-site 20, bridgetown 25, chimera-linux 4. Claude wrote 45 docs from briefs on the same files, two
+batches each from Haiku, Sonnet and Opus, as `Explore` agents told not to look the project up; a doc under
+200 words of prose gets no brief. `policies-ban.json` keeps the projects, every file dropped and why, and the
+rejections.
+
+**Bridgetown's policy names code, not docs.** It asks contributors not to use AI tools when contributing and
+says the maintainers won't knowingly accept AI-generated code. It stays because 22 of its 25 docs are by the
+maintainer or core team, 17 by the maintainer alone, its PR template turns away AI-generated work, and its
+plugin rules ban AI-written material too. It is still a weaker ban than sass-site's, which names prose, and
+it is half the batch.
+
+**Dropping comrak and halloy.** The first gate run, which also lost most of bridgetown to the build bug
+below, read the new human rows at 0.661 flagged, most of it comrak: 20 of its 21 docs called AI, against 0 of
+20 for sass-site and 2 of 4 for halloy. Comrak's docs are spec pages in CommonMark's example-block format,
+but the format doesn't explain it: the CommonMark 0.30 spec, written that way in 2021, is called AI in 2 of
+its 24 chapters. What the pull requests show is that the ban doesn't filter what gets in. After comrak's ban
+took effect on 2026-10-03 its maintainer merged #876 and #878, which said an LLM was used, and #905, whose
+author wrote that an LLM wrote the patch and that this went against the policy. halloy merged #2330 after its
+author admitted pasting LLM output. Those changed code, and comrak's 20 flagged docs are its maintainer's
+own, so none of this shows the docs are AI, and why they score that way is open. The score is what sent me
+looking, so the rule had to be one that doesn't read it and holds for every project: a project is out if its
+maintainers merged a pull request after the ban **knowing** AI was used, and a file is out if an account with
+disclosed, admitted or strongly evidenced AI use touched it. Three agents were then told to refute the ban
+for each remaining project. sass-site and chimera came back clean. Bridgetown had two merges with strong
+signs of AI, neither disclosed and neither touching a docs path, and it closed a third as "a vibecoded bot",
+so it stays, less one doc whose author said they asked "AI friends" for debugging help.
+
+**A build bug it found.** `build_set.py` re-derives a fixed-label doc's type from its path and drops what no
+pattern matches. Bridgetown and chimera-linux keep most of their docs in `_docs/` and `_posts/`, which no
+pattern matches, so in the second gate run the batch reached the set as 38 rows instead of 118 and a third
+of it was judged. A project-wide policy covers every doc wherever the project keeps it, and the fetcher
+already applied the skip rules, so both ban sources now keep the fetcher's type, the same way provenance rows
+already did.
+
+**Results.** 20 paired re-splits:
+
+| docs | current | candidate |
+|---|---|---|
+| AUROC | 0.982 | 0.982 |
+| human flagged | 0.005 | 0.005 |
+| AI caught | 0.869 | 0.872 |
+| Claude docs on these projects, caught | 0.739 | 0.778 |
+| new human docs on these projects, flagged | 0.008 | 0.008 |
+
+And on the docs that never train, scored before and after:
+
+| held-out docs | docs | called AI before | after |
+|---|---|---|---|
+| new docs, Jun 2024 to Jun 2025 | 482 | 0.044 (21) | 0.044 (21) |
+| projects that ban AI, 2024-26 | 126 | 0.119 (15) | 0.111 (14) |
+| more projects that ban AI, 2025-26 | 29 | 0.034 (1) | 0.034 (1) |
+| disclosure projects' docs on the policy date | 120 | 0.075 (9) | 0.083 (10) |
+| **the sixth check's 275, pooled** | 275 | 0.091 (25) | 0.091 (25) |
+| projects that require AI disclosure, 2025-26 | 124 | 0.347 (43) | 0.331 (41) |
+| more that require AI disclosure, 2025-26 | 128 | 0.758 (97) | 0.758 (97) |
+| Homebrew PRs that disclosed AI, 2026 | 61 | 0.770 (47) | 0.738 (45) |
+
+**What it shows.** The 49 docs were already read as human: 1 called AI before training on them. There was
+nothing in them to correct, so the held-out human line didn't move. The one ban doc it stopped calling AI,
+Cataclysm's, is offset by one more of hister's policy-date docs, and the flagged ban projects, MonoGame at 5
+of 18 and homepage at 4 of 21, are where they were. What the round bought is on the AI side: Claude docs for
+these projects are caught 3.8 points more often. What it cost is that hister doc and 2 of Homebrew's 61
+disclosed-AI docs, a set the gate doesn't read. It can't say whether recent human docs would fix the held-out
+flags, because the batch held nothing like them; comrak was the only project that scored like them, and it's
+out. Two things are open: the 17 held-out ban projects were vetted before the merged-AI check existed, so
+some may fail it, and nobody knows yet why comrak's maintainer-written pages score as AI. Undo with
+`retrain.py --rollback 20261216-134828`.
+
 ## Rewrite loop
 
 Eight Claude drafts (the `evals/` folder): a talk abstract, two social posts, a Reddit answer, an email, a cover letter, an op-ed and a paper abstract. Each was rewritten by an agent using the skill and by an agent with no tools ("baseline"). These runs used the eval prompts as they stood then; on 2026-11-15 the prompts that asked to get past a detector or an institution's AI check were reworded to ask for writing that sounds like a person. One run per case per iteration, so single cases swing a lot; read the totals.
@@ -760,6 +839,9 @@ $PY $B/fetch_github_docs.py pr $PWD/data/github/pr-docs.jsonl data/github/pr-pro
 $PY $B/fetch_control_docs.py
 $PY $B/paired_docs.py briefs data 9 14
 $PY $B/paired_docs.py import data WORKFLOW_OUTPUT.json
+$PY $B/fetch_github_docs.py recent $PWD/data/github/ban-train.jsonl data/github/ban-train-windows.txt
+$PY $B/paired_docs.py briefs data 6 14 --pair ban-train.jsonl
+$PY $B/paired_docs.py import data WORKFLOW_OUTPUT.json --pair ban-train.jsonl --to paired-ban.jsonl
 $PY $B/retrain.py
 ```
 
@@ -771,10 +853,12 @@ Four of those fetches were missing from this list until 2026-11-14, and what the
 `workhorse.jsonl` alone is 3,666 of the 10,081 docs rows, so a rebuild without it loses a third of the docs
 pool. `policy-train.jsonl`, `pr-docs.jsonl` and `pr-control.jsonl` are 149 of the 275 held-out docs the
 gate's sixth check reads, and with only `policy.jsonl` present that check scores the *same* blend at 0.119
-instead of 0.091 while still clearing `MIN_HOLDOUT_DOCS`, so it keeps running and says nothing. Seven inputs
+instead of 0.091 while still clearing `MIN_HOLDOUT_DOCS`, so it keeps running and says nothing. Nine inputs
 have no fetcher and don't ship, all assembled by hand in `data/github/`: the window lists `recent-windows.txt`,
-`policy-windows.txt` and `policy-train-windows.txt`, `pr-projects.txt`, the policy lists `policies.json` and
-`policies-train.json`, and `homebrew-disclosed.jsonl`. So away from the maintainer's machine the recipe stops at
+`policy-windows.txt`, `policy-train-windows.txt` and `ban-train-windows.txt`, `pr-projects.txt`, the policy lists
+`policies.json`, `policies-train.json` and `policies-ban.json`, and `homebrew-disclosed.jsonl`. The `ban-train`
+fetch also needs the `excluded_files` in `policies-ban.json` taken out by hand afterwards, since the fetcher
+can't see who touched a file. So away from the maintainer's machine the recipe stops at
 the first `recent` fetch. The Claude-written `claude-*.jsonl` and `default-*.jsonl` samples were generated once and aren't in it either.
 `holdouts.py` stops with a message when its core files are missing, and leaves the Homebrew row out when only
 that one is absent.

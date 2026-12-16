@@ -211,6 +211,18 @@ def test_a_fixed_label_source_still_goes_by_the_path():
     assert B.github_rows(path, 0, "gh-human") == []
 
 
+def test_both_sides_of_a_ban_source_keep_the_type_their_fetcher_gave_them():
+    # Bridgetown keeps its docs in _docs/ and _posts/, which the path rule does not recognise; the ban covers them
+    for label, source in ((0, "gh-ban"), (1, "gh-paired-ban")):
+        path = declared([{"repo": "a/a", "path": "bridgetown-website/src/_docs/x.md", "doc_type": "guide", "window": "ban-train", "text": "# X\n\n" + PROSE}])
+        assert [r["label"] for r in B.github_rows(path, label, source)] == [label], source
+
+
+def test_a_ban_source_still_drops_a_kept_back_window():
+    path = declared([{"repo": "a/a", "path": "docs/x.md", "doc_type": "guide", "window": "policy", "text": "# X\n\n" + PROSE}])
+    assert B.github_rows(path, 0, "gh-ban") == []
+
+
 def test_a_fixed_label_source_ignores_both():
     # the older files have no provenance field and no project is held back from them
     path = declared([{"repo": "held/back", "path": "docs/guide.md", "doc_type": "guide", "text": "# Guide\n\n" + PROSE}])
