@@ -703,6 +703,43 @@ I chose to reach the bar anyway, so docs always run the full loop. Test 2 tried 
 
 These were Claude readers on Claude-written drafts, on 4 docs. Treat it as a direction, not a measurement.
 
+### Why real docs stopped passing, and pricing the edits (2026-12-16)
+
+By December the loop had stopped passing real docs. Of the 13 docs runs in `runs.jsonl` since mid-November, 12 ended `ai`, with every one of their 43 sections over the bar and a median gap of 4.7 logits. The detector wasn't the problem. The rounds were moving too little:
+
+- Median `voice_drift` in the failed runs was 0.056, against 0.172 in rounds that passed. Length barely moved either.
+- SKILL.md said to steer by `voice_pushes_ai` and change a few things a round. That field gave each pattern's share of the score, not what removing it would do. It overstated a single fix about 8 times (+0.32 shown, -0.039 real).
+- The guide led with sentence openers, which buy about 0.03 a change. A section at 0.95 sits about 5.4 logits over the bar, and the AI lean is spread out: cutting the worst fifth of its sentences closes only a third of the gap. Passing takes about one function-word edit per sentence.
+- The early-November runs that passed 30 of 31 used one-off scripts that priced edits exactly. The skill never kept them.
+
+Other tools don't solve this. [blader/humanizer](https://github.com/blader/humanizer) is a prompt with a list of 26 AI patterns to edit out, and no detector. Its README says it doesn't aim to beat detectors, and an issue on it shows them still flagging nearly all of its output. In the research, every method that reliably lowers a score uses the detector to choose among many candidate rewrites, sentence by sentence, while holding the meaning fixed. Prompting, or showing the model its score, does little on its own.
+
+So `scripts/price.py` does that selection with this detector. It computes the docs score itself, matching `detect.py` on all 26 drafts and finals from those runs. It also lists the sentences pushing each section toward AI. `--try` takes two or three alternatives per sentence and keeps the fewest that bring every section 0.3 logits under the bar. It never breaks the length or drift rules, never changes code, inline code or links, and never cuts a section out of the count. `voice_pushes_ai` now shows the exact change from one fewer of each pattern.
+
+Seven of the failed docs were run again with the new loop, by agents following SKILL.md: two READMEs, a SECURITY.md, a page on models and data, a 570-word docs page, and two design docs of about 2,400 and 2,500 words.
+
+| doc | words | draft | old final | new final | new length, drift |
+|---|---|---|---|---|---|
+| README | 231 | 0.980 | 0.715 | **0.042** | 1.12, 0.168 |
+| README | 695 | 0.992 | 0.905 | **0.063** | 1.07, 0.140 |
+| SECURITY.md | 203 | 0.975 | 0.881 | **0.053** | 1.15, 0.168 |
+| models and data | 251 | 0.945 | 0.878 | **0.061** | 1.12, 0.126 |
+| docs page | 535 | 0.999 | 0.940 | **0.064** | 1.10, 0.214 |
+| design doc | 2,213 | 0.998 | 0.977 | 0.140, 3 of 8 sections over | 1.11, 0.178 |
+| design doc | 1,022 | 0.991 | 0.993 | 0.132, 1 of 3 sections over | 0.99, 0.143 |
+
+Words are prose words left after code and tables, and the bar is 0.076. The 5 short docs passed, all within the length, drift, code and link rules, rechecked with `detect.py`. Both long docs read `human` as a whole document but kept sections over the bar after 5 rounds, using 159 of 262 alternatives in one of them.
+
+Three blind readers (a maintainer, a technical editor and a newcomer) compared each new final with the old one, against the draft:
+
+- Readers picked the old version in 12 of 21 judgments and the new one in 9. All 3 picks for the new one on the docs page came because the old run had cut that doc to half its length at its author's request, so on like-for-like docs the old version won 12 to 6.
+- Readers would ship the new version in 21 of 21 judgments, and the old one in 14.
+- Every agent said its final reads worse than its own round 1. The cost is the same as before: "will" on facts that are always true, passives, and split sentences. Readers also caught small slips in sentences `--try` picked: a garbled "supported versions" line, a vague "It", and "the same key" cut to "a key".
+
+So the loop can now get a doc under the bar again, and it still costs readability, which the choice above accepted. After this test, `--each` was added to price single fixes, and the guide now points at "to" and "of" before "will": the finals were already at or above the human rate of "will" (about 0.5 per 100 words) and at half the human rate of "to". Neither change has been re-run.
+
+These were Claude agents and Claude readers on 7 docs, and 3 of the old runs had extra limits (held strings, a word cap, a cut). Treat this as a direction.
+
 ## Rerun everything
 
 From `~/.cache/humanize` with `PY=~/.cache/humanize/venv/bin/python` and `B=~/humanize-ai/bench`, where `~/humanize-ai` is a clone of this repo:
