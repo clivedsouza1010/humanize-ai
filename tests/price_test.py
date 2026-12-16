@@ -149,7 +149,76 @@ def test_try_refuses_an_alternative_that_touches_code_or_links():
             cur = write(folder, "r1.md", doc)
             edits = write(folder, "edits.txt", f"= See [the guide](https://example.com/guide) and `cache.get()`.\n+ {alt}\n")
             done = run(cur, "--draft", cur, "--try", edits, "--out", os.path.join(folder, "r2.md"))
-            assert done.returncode != 0 and "code block, inline code or a link" in done.stderr, (alt, done.stderr)
+            assert done.returncode != 0 and "a link" in done.stderr, (alt, done.stderr)
+
+
+def test_two_links_cannot_trade_targets_or_text():
+    links = "Run [install](https://a.example/i) first, then [remove](https://b.example/r)."
+    doc = DOC.replace("Each call writes", links + " Each call writes", 1)
+    swapped = ("Run [install](https://b.example/r) first, then [remove](https://a.example/i).",
+               "Run [remove](https://a.example/i) first, then [install](https://b.example/r).")
+    for alt in swapped:
+        with tempfile.TemporaryDirectory() as folder:
+            cur = write(folder, "r1.md", doc)
+            edits = write(folder, "edits.txt", f"= {links}\n+ {alt}\n")
+            done = run(cur, "--draft", cur, "--genre", "docs", "--each", edits)
+            assert done.returncode != 0 and "a link" in done.stderr, (alt, done.stderr)
+    # the same links with the same text, in a reworded sentence, are fine
+    kept = "You will run [install](https://a.example/i) first, and then [remove](https://b.example/r)."
+    with tempfile.TemporaryDirectory() as folder:
+        cur = write(folder, "r1.md", doc)
+        edits = write(folder, "edits.txt", f"= {links}\n+ {kept}\n")
+        done = run(cur, "--draft", cur, "--genre", "docs", "--each", edits)
+        assert done.returncode == 0, done.stderr
+
+
+def test_an_unchosen_sentence_keeps_its_line_breaks():
+    sentence = "Each call writes the list back, and the next page reads the same list without asking the model again."
+    wrapped = sentence.replace("and the next page ", "and the next page\n")
+    worse = "Each call writes the list back, and the next page reads the same list, so no model call is needed, and so on."
+    rest = PARA.replace(sentence, "Each call writes the list back once.")
+    doc = "# Caching\n\n" + rest + "\n\n" + wrapped + "\n\n" + "\n\n".join([rest] * 3) + "\n"
+    with tempfile.TemporaryDirectory() as folder:
+        cur = write(folder, "r1.md", doc)
+        edits = write(folder, "edits.txt", f"= {sentence}\n+ {worse}\n")
+        out = os.path.join(folder, "r2.md")
+        done = run(cur, "--draft", cur, "--genre", "docs", "--try", edits, "--out", out)
+        assert done.returncode == 0, done.stderr
+        assert json.loads(done.stdout)["edits_used"] == 0 and open(out).read() == doc
+
+
+def test_link_credit_goes_when_the_last_markdown_mark_does():
+    # links alone don't make text markdown, so dropping the only bold word drops the doc's link credit
+    links = " ".join(f"See [part {k}](https://example.com/{k})." for k in range(4))
+    doc = links + " The **cache** keeps one entry. " + " ".join([PARA] * 4) + "\n"
+    plain = doc.replace("**cache**", "cache")
+    assert D.is_markdown(doc) and not D.is_markdown(plain)
+    with tempfile.TemporaryDirectory() as folder:
+        cur = write(folder, "r1.md", doc)
+        edits = write(folder, "edits.txt", "= The **cache** keeps one entry.\n+ The cache keeps one entry.\n")
+        done = run(cur, "--draft", cur, "--genre", "docs", "--each", edits)
+        assert done.returncode == 0, done.stderr
+        row = json.loads(done.stdout)["alternatives"][0]
+    z = max(s["z"] for s in P.evaluate(plain, DOCS)["counted"])
+    assert row["logits_under_bar"] == round(P.logit(DOCS["threshold_human"]) - z, 2), (row, z)
+
+
+def test_a_resplit_cannot_move_a_section_out_of_the_count():
+    # paragraphs of 270, 120, 300 and 121 words make sections of 390, 300 and 121; cutting two words from the last
+    # re-splits them as 270, 120, 300 and 119, still three counted, with the 119 left out of the score
+    words = ((PARA + " ") * 40).split()
+
+    def doc(sizes):
+        out, off = [], 0
+        for n in sizes:
+            out.append(" ".join(words[off:off + n - 1]) + " end.")
+            off += n
+        return "# Cache\n\n" + "\n\n".join(out) + "\n"
+    base, cut = doc([270, 120, 300, 121]), doc([270, 120, 300, 119])
+    measure = P.measurer(base, base, DOCS)
+    before, after = measure(base), measure(cut)
+    assert before["counted"] == after["counted"] == 3 and after["excess"] < before["excess"], (before, after)
+    assert not P.allowed(after, before)
 
 
 def test_try_refuses_an_edit_inside_a_code_block():

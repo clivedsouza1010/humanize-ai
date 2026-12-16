@@ -1,9 +1,9 @@
 # Prices docs edits exactly against the docs detector, and picks the fewest sentence rewrites that bring
 # every section under the bar. Docs only: their score is function words, so it's computed here without the models.
 # Usage:
-#   price.py rN.md --draft r0.md --genre docs                                  what each section over the bar needs
-#   price.py rN.md --draft r0.md --genre docs --try edits.txt --out rN+1.md    keep the alternatives that get it there
-#   price.py rN.md --draft r0.md --genre docs --each fixes.txt                 what each one would do on its own
+#   price.py rN.txt --draft r0.txt --genre docs                                  what each section over the bar needs
+#   price.py rN.txt --draft r0.txt --genre docs --try edits.txt --out rN+1.txt   keep the alternatives that get it there
+#   price.py rN.txt --draft r0.txt --genre docs --each fixes.txt                 what each one would do on its own
 import argparse
 import collections
 import heapq
@@ -44,8 +44,8 @@ def evaluate(markdown, docs):
 
 def evaluate_prose(prose, ext_rate, docs):
     # the same sections, word counts and counted rule as detect.analyse_document; known text needs the models, so it isn't checked
-    if len(D.WORD.findall(prose)) < D.MIN_DOC_WORDS:
-        return {"sections": [], "counted": [], "ext_rate": ext_rate}
+    if (total := len(D.WORD.findall(prose))) < D.MIN_DOC_WORDS:
+        return {"sections": [], "counted": [], "uncounted_words": total, "ext_rate": ext_rate}
     sections = []
     chunks = D.doc_sections(prose)
     # detect.py scores a one-section doc as the whole prose, not as doc_sections' re-split copy of it
@@ -57,7 +57,8 @@ def evaluate_prose(prose, ext_rate, docs):
                          "z": section_logit(terms, docs, ext_rate)})
     scored = [s for s in sections if s["words"] >= D.MIN_VERDICT_WORDS]
     counted = [s for s in scored if s["words"] >= D.MIN_DOC_WORDS] or scored
-    return {"sections": sections, "counted": counted, "ext_rate": ext_rate}
+    return {"sections": sections, "counted": counted, "ext_rate": ext_rate,
+            "uncounted_words": sum(s["words"] for s in sections if all(s is not c for c in counted))}
 
 
 def summary(ev, docs):
@@ -128,14 +129,23 @@ def parse_edits(path):
 
 
 def fixed_parts(markdown):
-    # what a rewrite must leave alone: code blocks, inline code, and where every link and image points
+    # what a rewrite must leave alone: code blocks, inline code, and each link's text with where it points,
+    # so two links can't trade targets
     parts = collections.Counter(D.code_blocks(markdown))
     for token in D.parse_md(D.site_free(markdown)):
+        href, words = None, []
         for kid in token.children or []:
             if kid.type == "code_inline":
                 parts[("code", kid.content)] += 1
-            elif kid.type in ("link_open", "image"):
-                parts[("link", kid.attrGet("href") or kid.attrGet("src") or "")] += 1
+            if kid.type == "image":
+                parts[("image", kid.content, kid.attrGet("src") or "")] += 1
+            elif kid.type == "link_open":
+                href, words = kid.attrGet("href") or "", []
+            elif kid.type == "link_close" and href is not None:
+                parts[("link", " ".join("".join(words).split()), href)] += 1
+                href = None
+            elif href is not None:
+                words.append(" " if kid.type in ("softbreak", "hardbreak") else kid.content)
     return parts
 
 
@@ -152,7 +162,7 @@ def locate(markdown, groups):
         # checked on the whole doc, once per alternative, so the search never has to
         for alt in g["alts"]:
             if fixed_parts(markdown[:start] + alt + markdown[end:]) != fixed:
-                problems.append(f"line {g['line']}: an alternative changes a code block, inline code or a link: {alt[:60]}")
+                problems.append(f"line {g['line']}: an alternative changes a code block, inline code, or a link's text or target: {alt[:60]}")
         spans.append((start, end, g))
     spans.sort(key=lambda s: s[0])
     for (_, end, a), (start, _, b) in zip(spans, spans[1:]):
@@ -166,7 +176,7 @@ def locate(markdown, groups):
 def splice(markdown, spans, chosen):
     parts, last = [], 0
     for k, (start, end, g) in enumerate(spans):
-        parts += [markdown[last:start], g["alts"][chosen[k]] if k in chosen else g["old"]]
+        parts += [markdown[last:start], g["alts"][chosen[k]] if k in chosen else markdown[start:end]]
         last = end
     return "".join(parts + [markdown[last:]])
 
@@ -177,17 +187,15 @@ def measurer(markdown, draft, docs):
     draft_words = max(len(D.WORD.findall(draft_prose)), 1)
     closed = docs["ngram"]["closed"]
     draft_terms = D.voice_terms(D.canon(draft_prose), closed)
-    # no alternative changes a link, so only the word count under the link rate moves
-    links = D.external_links(markdown) if D.is_markdown(markdown) else 0
-
     def measure(text):
         prose = D.prepare(text)
-        ev = evaluate_prose(prose, links * 100 / max(len(D.site_free(text).split()), 1), docs)
+        # by the detector's rule: an edit that drops the doc's only markdown mark also drops its link credit
+        ev = evaluate_prose(prose, D.external_link_rate(text), docs)
         zs = [s["z"] for s in ev["counted"]]
         ratio = len(D.WORD.findall(prose)) / draft_words
         drift = D.term_drift(draft_terms, D.voice_terms(D.canon(prose), closed))
         return {"excess": sum(max(0.0, z - bar + MARGIN) for z in zs), "worst": max(zs, default=None),
-                "counted": len(zs), "length_ratio": ratio, "voice_drift": drift,
+                "counted": len(zs), "uncounted_words": ev["uncounted_words"], "length_ratio": ratio, "voice_drift": drift,
                 # out of bounds counts as the distance outside them, so a text already outside can still move back in
                 "length_off": max(0.0, LENGTH[0] - ratio, ratio - LENGTH[1]), "drift_off": max(0.0, drift - MAX_DRIFT)}
     return measure
@@ -195,8 +203,10 @@ def measurer(markdown, draft, docs):
 
 def allowed(m, base):
     # no swap may break a pass rule the current text keeps, or push one it already breaks further out,
-    # and none may pass a section by cutting it under the 120 words the detector counts
-    return m["counted"] >= base["counted"] and all(m[k] <= base[k] + 1e-9 for k in ("length_off", "drift_off"))
+    # and none may pass a section by moving its words out of the count: a re-split can leave a section
+    # under 120 words with the number of counted sections unchanged
+    return (m["counted"] >= base["counted"] and m["uncounted_words"] <= base["uncounted_words"]
+            and all(m[k] <= base[k] + 1e-9 for k in ("length_off", "drift_off")))
 
 
 def each(markdown, draft, groups, docs):

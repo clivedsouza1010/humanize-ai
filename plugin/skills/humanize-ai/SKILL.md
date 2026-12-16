@@ -165,7 +165,7 @@ The docs detector reads function words, so most rounds have no flagged sentences
 
 ```bash
 P=${CLAUDE_SKILL_DIR}/scripts/price.py
-$PY $P rN.md --draft r0.md --genre docs > price.json
+$PY $P rN.txt --draft r0.txt --genre docs > price.json
 ```
 
 Pass the genre step 1 gave the draft. A round file has lost the name that may have made it docs. For `both`, `price.py` prices only the docs half, so keep scoring with `detect.py`.
@@ -179,11 +179,11 @@ From round 2 on, each round goes like this:
    - a line starting `= ` with the text copied exactly from the round's file, on one line even where the file wraps it. Copy it from the file, not from `price.json`, which shows sentences with the markup removed. It can cover two sentences, to offer a join. For a list item, leave out the `- `. Text that appears more than once in the file needs a neighbouring sentence to make it unique.
    - one `+ ` line per alternative.
    - a blank line before the next sentence.
-3. Run `$PY $P rN.md --draft r0.md --genre docs --try edits.txt --out rN+1.md`. It keeps the fewest alternatives that bring every section 0.3 logits under the bar and leaves every other sentence as it was. It never keeps one that pushes `length_ratio` outside 0.85-1.15 or `voice_drift` over 0.22, or that cuts a section under the 120 words the detector counts. It refuses alternatives that change code, inline code or where a link points. The margin is there because a pass sitting right at the bar is lost to the first editor's fix.
+3. Run `$PY $P rN.txt --draft r0.txt --genre docs --try edits.txt --out rN+1.txt`. It keeps the fewest alternatives that bring every section 0.3 logits under the bar and leaves every other sentence as it was. It never keeps one that pushes `length_ratio` outside 0.85-1.15 or `voice_drift` over 0.22, or that cuts a section under the 120 words the detector counts. It refuses alternatives that change code, inline code, or a link's text or where it points. The margin is there because a pass sitting right at the bar is lost to the first editor's fix.
 4. If `still_over` comes back, the alternatives weren't enough. Write more for the sentences in those sections, including some that carry the words `one_more_of` names, and run it again. That counts as the next round.
 5. Score and compare the new round as in step 5 above, and read every sentence `--try` changed. Put back any that reads wrong or shifts a fact, then price it again. That is still the same round. `--compare` can't see a claim widened, a referent gone vague ("It has been deleted" after two nouns) or "the same key" cut to "a key", and the test runs found all three in sentences `--try` chose.
 
-To see what `--try` made of each alternative, or what an editor's fix at step 8 costs, put the fixes in the same `= ` / `+ ` form and run `$PY $P rN.md --draft r0.md --genre docs --each fixes.txt`. It prices every alternative on its own against the file, without changing it: `passes` says whether the doc would still be under the bar and inside the length and drift rules, and `logits_under_bar` how much room it leaves. Fixes that each pass alone can add up past the bar, so apply the ones you keep and price the file again.
+To see what `--try` made of each alternative, or what an editor's fix at step 8 costs, put the fixes in the same `= ` / `+ ` form and run `$PY $P rN.txt --draft r0.txt --genre docs --each fixes.txt`. It prices every alternative on its own against the file, without changing it: `passes` says whether the doc would still be under the bar and inside the length and drift rules, and `logits_under_bar` how much room it leaves. Fixes that each pass alone can add up past the bar, so apply the ones you keep and price the file again.
 
 In a doc over about 300 words the section count is the word count over 300, rounded, and the splits move with it. A fix that adds or cuts a few words can re-split the doc and move every section's score, so always price the whole file after a fix, not just the section you touched.
 
