@@ -49,9 +49,17 @@ def briefs(data_dir, batches, per_batch, pair=None):
     print(f"{len(picked)} briefs" + (f", {short} under {MIN_WORDS} words with none" if pair else f", short by {wanted}"))
     rng.shuffle(picked)
     os.makedirs(os.path.join(data_dir, "round"), exist_ok=True)
-    for n in range(batches):
-        chunk = [dict(item, id=i) for i, item in enumerate(picked[n::batches])]
-        json.dump(chunk, open(os.path.join(data_dir, "round", f"{brief_name(pair)}-{n}.json"), "w"), indent=1)
+    files = {os.path.join(data_dir, "round", f"{brief_name(pair)}-{n}.json"): [dict(item, id=i) for i, item in enumerate(picked[n::batches])]
+             for n in range(batches)}
+    # import matches each written doc to its brief by position, so new briefs under a job still out would mislabel it
+    clash = [path for path, chunk in files.items() if os.path.exists(path) and json.load(open(path)) != chunk]
+    if clash:
+        sys.exit(f"round/{os.path.basename(clash[0])} already holds different briefs. Import the writing job made from them first, "
+                 f"then move the old {brief_name(pair)}-N.json files out of round/, kept with that job's output, and run this again.")
+    for path, chunk in files.items():
+        with open(path + ".tmp", "w") as f:
+            json.dump(chunk, f, indent=1)
+        os.replace(path + ".tmp", path)
 
 
 def brief_name(pair):
@@ -60,16 +68,19 @@ def brief_name(pair):
 
 
 def imported(data_dir, output, to="paired.jsonl", pair=None):
-    made = 0
-    with open(os.path.join(data_dir, "github", to), "w") as out:
-        for job in json.load(open(output))["result"]:
-            brief = {b["id"]: b for b in json.load(open(os.path.join(data_dir, "round", f"{brief_name(pair)}-{job['batch']}.json")))}
-            for item in job["docs"]:
-                source = brief[item["id"]]
-                out.write(json.dumps({"repo": source["project"], "path": source["path"], "doc_type": source["doc_type"],
-                                      "tool": f"claude-{job['model']}", "outlined": bool(source["outline"]), "text": html.unescape(item["text"])}) + "\n")
-                made += 1
-    print(f"github/{to}: {made} docs")
+    rows = []
+    for job in json.load(open(output))["result"]:
+        brief = {b["id"]: b for b in json.load(open(os.path.join(data_dir, "round", f"{brief_name(pair)}-{job['batch']}.json")))}
+        for item in job["docs"]:
+            source = brief[item["id"]]
+            rows.append(json.dumps({"repo": source["project"], "path": source["path"], "doc_type": source["doc_type"],
+                                    "tool": f"claude-{job['model']}", "outlined": bool(source["outline"]), "text": html.unescape(item["text"])}) + "\n")
+    # every row is built before the file is touched and the swap is one rename, so a failed import keeps the last good file
+    path = os.path.join(data_dir, "github", to)
+    with open(path + ".tmp", "w") as out:
+        out.writelines(rows)
+    os.replace(path + ".tmp", path)
+    print(f"github/{to}: {len(rows)} docs")
 
 
 if __name__ == "__main__":
@@ -81,4 +92,7 @@ if __name__ == "__main__":
         # either one alone would write over paired.jsonl, or label each doc from the wrong batch's briefs
         if bool(flag("--pair")) != bool(flag("--to")):
             sys.exit("--pair and --to go together: --pair names the briefs, --to the file they're saved to")
+        # Claude's docs written into a human set would train as human
+        if flag("--to") and (os.path.dirname(flag("--to")) or not flag("--to").startswith("paired") or flag("--to") == flag("--pair")):
+            sys.exit(f"--to {flag('--to')}: the AI side goes in a paired*.jsonl file in github/, never over a human set")
         imported(plain[2], plain[3], flag("--to") or "paired.jsonl", flag("--pair"))

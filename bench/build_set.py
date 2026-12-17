@@ -293,7 +293,7 @@ def main():
         # the user's own labelled texts stay out, so their project's words never ship in the list
         if row["source"] == "feedback":
             continue
-        # only words written in lowercase, so names never make the list
+        # only words written in lowercase, which keeps most names out; a name still gets in through commands like `bridgetown start`
         for word in re.findall(r"(?<![\w'-])[a-z][a-z'-]*[a-z]", canon(row["text"])):
             counts[word] = counts.get(word, 0) + 1
     with open(os.path.join(HERE, "..", "plugin", "skills", "humanize-ai", "scripts", "words.txt"), "w") as f:
