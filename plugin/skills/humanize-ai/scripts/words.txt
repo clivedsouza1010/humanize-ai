@@ -226,6 +226,7 @@ addresses
 addressing
 adds
 adduser
+adept
 adequate
 adequately
 adhere
@@ -697,6 +698,7 @@ apikey
 apimachinery
 apis
 apiwatch
+apk
 apng
 apollo
 apollo-angular
@@ -813,6 +815,7 @@ arcane
 arch
 architect
 architected
+architecting
 architects
 architectural
 architecture
@@ -921,6 +924,7 @@ asks
 asleep
 aspect
 aspects
+aspirations
 aspiring
 aspx
 ass
@@ -988,6 +992,7 @@ ast-utils
 asterisk
 asterisks
 asthma
+astonished
 astro
 astro-component
 astro-d
@@ -1366,6 +1371,7 @@ based
 basedir
 baseline
 baseline-config
+baselines
 basement
 basename
 basepage
@@ -1452,6 +1458,7 @@ begins
 begun
 behalf
 behave
+behaved
 behaves
 behaving
 behavior
@@ -1595,6 +1602,7 @@ bizarre
 black
 blackbox
 blacklist
+blackness
 blackout
 blacksmith
 blade
@@ -1656,6 +1664,7 @@ bluebird
 blueprint
 blueprintjs
 blueprints
+blues
 blunt
 blur
 blurred
@@ -1668,6 +1677,7 @@ boards
 boasts
 boat
 boathouse
+boats
 bob
 bodies
 body
@@ -1836,6 +1846,8 @@ breathe
 breathing
 breed
 breeze
+breezy
+breezy-day
 brevity
 brew
 brewer
@@ -1847,6 +1859,9 @@ bricks
 bridge
 bridge's
 bridges
+bridgetown
+bridgetown-foundation
+bridgetown-view-component
 bridging
 brief
 briefing
@@ -1965,6 +1980,7 @@ bulldog
 bullet
 bulletin
 bullets
+bullshit
 bullying
 bump
 bump-version
@@ -1992,6 +2008,7 @@ burn
 burned
 burner
 burning
+burnout
 burr
 burrito
 burst
@@ -2096,6 +2113,7 @@ calm
 calmer
 calmly
 calories
+camaraderie
 came
 camel
 camel-cased
@@ -2133,6 +2151,7 @@ cannabis
 canned
 cannot
 canonical
+canonicalize
 canvas
 cap
 capa
@@ -2268,6 +2287,7 @@ caveat
 caveats
 caverns
 cb
+cbuild
 cc
 cctest
 cd
@@ -2679,6 +2699,7 @@ cloning
 closable
 close
 closed
+closed-source
 closely
 closer
 closes
@@ -2784,6 +2805,7 @@ codemirror-graphql
 codemod
 codemods
 codename
+codenamed
 codeowners
 codepen
 codepoint
@@ -2816,6 +2838,7 @@ cohort
 coin
 coincide
 coincided
+coined
 coins
 col
 cold
@@ -2871,6 +2894,7 @@ colored
 colorful
 coloring
 colorize
+colorized
 colors
 colour
 colours
@@ -3076,6 +3100,7 @@ compositing
 composition
 composition-api
 compositions
+compositors
 compost
 compound
 compounds
@@ -3161,6 +3186,7 @@ conducted
 conducting
 conductivity
 conductor
+conducts
 cone
 conf
 confer
@@ -3324,6 +3350,7 @@ contained
 container
 container's
 container-based
+containerized
 containers
 containing
 containment
@@ -3914,6 +3941,7 @@ dashboard
 dashboard's
 dashboards
 dashdot
+dashed
 dashes
 dat
 data
@@ -4018,6 +4046,7 @@ dealt
 dean
 dean's
 deans
+dear
 death
 deaths
 deb
@@ -4718,6 +4747,7 @@ displacement
 displacements
 display
 display-name
+display-p
 displayed
 displaying
 displays
@@ -4771,6 +4801,8 @@ distributors
 district
 district's
 districts
+distro
+distros
 dists
 disturb
 disturbing
@@ -4800,6 +4832,7 @@ divs
 django
 dkr
 dll
+dlopen
 dlx
 dnd
 dnd-kit
@@ -4807,6 +4840,7 @@ dns
 do
 doable
 doc
+doc's
 docgen
 dock
 docker
@@ -5030,6 +5064,7 @@ dry-run
 drying
 drywall
 ds
+dsd
 dst
 dt
 dt-tree-table
@@ -5397,6 +5432,8 @@ end-of-life
 end-to-end
 end-user
 end-users
+endcode
+endcompatibility
 endeavor
 endeavors
 ended
@@ -5461,6 +5498,7 @@ enqueue
 enqueued
 enqueues
 enquire
+enraged
 enrich
 enrichment
 enroll
@@ -5577,6 +5615,7 @@ erase
 erased
 erases
 erasing
+erb
 ergonomic
 ergonomically
 ergonomics
@@ -5877,6 +5916,7 @@ expiring
 expiry
 explain
 explained
+explainer
 explaining
 explains
 explanation
@@ -6085,6 +6125,7 @@ faq
 far
 fare
 fares
+farewell
 farm
 farmer
 farmers
@@ -6136,6 +6177,7 @@ fdm-monster
 fdt
 fe
 fear
+feared
 fears
 feasibility
 feasible
@@ -6146,6 +6188,7 @@ feathersjs
 feature
 feature's
 feature-complete
+feature-exists
 feature-name
 feature-rich
 featured
@@ -6155,6 +6198,7 @@ fed
 federal
 federated
 federation
+fediverse
 fedoraproject
 fee
 feed
@@ -6403,6 +6447,7 @@ flapper
 flash
 flashes
 flashing
+flashy
 flat
 flatfile
 flatpickr
@@ -6569,6 +6614,7 @@ forever
 forge
 forged
 forgery
+forges
 forget
 forgets
 forgetting
@@ -6649,6 +6695,7 @@ founded
 founder
 founders
 founding
+fountain
 four
 four-day
 four-digit
@@ -6787,6 +6834,7 @@ fun
 func
 function
 function's
+function-exists
 functional
 functionalities
 functionality
@@ -6832,6 +6880,7 @@ gaining
 gains
 galaxy
 gall
+galleries
 gallery
 gamblers
 gambling
@@ -6842,6 +6891,8 @@ gamers
 games
 gaming
 gamma
+gamut
+gamuts
 gang
 gantry
 gap
@@ -6880,13 +6931,16 @@ gb
 gbxb
 gc
 gcloud
+gcompat
 gcp
 gear
 geared
+gears
 geckodriver
 geese
 gem
 gemini
+gems
 gen
 gender
 gender-neutral
@@ -6944,6 +6998,7 @@ gerrymandering
 gesture
 gestures
 get
+get-function
 get-orientation
 get-port
 get-started
@@ -7008,6 +7063,7 @@ glob
 glob-based
 glob-stream
 global
+global-builtin
 global-jsdom
 globally
 globals
@@ -7028,6 +7084,7 @@ gmail
 gnome
 gnome-infrastructure
 gnomon
+gnu
 go
 go-live
 go-test
@@ -7207,6 +7264,7 @@ grey
 grid
 grid-column
 grid-columns
+grid-template
 grids
 grief
 grievance
@@ -7243,6 +7301,7 @@ grows
 growth
 grpc
 gruff
+grumpy
 grunt
 grunt-cli
 grunt-espower
@@ -7313,6 +7372,7 @@ hacks
 hacky
 had
 hadn't
+hails
 hair
 half
 half-day
@@ -7491,6 +7551,7 @@ heat
 heated
 heater
 heating
+heats
 heavier
 heaviest
 heavily
@@ -7526,6 +7587,7 @@ herdctl
 here
 here's
 hereby
+heredocs
 herein
 hermes
 hero
@@ -7726,6 +7788,7 @@ hostages
 hosted
 hostel
 hostile
+hostility
 hosting
 hostname
 hostnames
@@ -7774,6 +7837,7 @@ htaccess
 html
 html-differ
 html-to-image
+htmx
 htpasswd
 http
 http-errors
@@ -7785,6 +7849,7 @@ https
 httpx
 hub
 hue
+hues
 huge
 hugely
 hum
@@ -7804,6 +7869,7 @@ humbling
 humidity
 humor
 humour
+hunch
 hundred
 hundreds
 hung
@@ -7899,8 +7965,10 @@ idyllic
 ie
 ietf
 if
+if-function
 iframe
 iframes
+ifunc
 ignite
 ignite-bowser
 ignite-cli
@@ -7950,6 +8018,7 @@ immer
 immersive
 immigrants
 immigration
+imminent
 immune
 immutability
 immutability-helper
@@ -7966,6 +8035,7 @@ impatient
 impending
 imperative
 imperatively
+imperfect
 imperial
 impersonate
 impersonation
@@ -7975,6 +8045,7 @@ implemenation
 implement
 implementable
 implementation
+implementation's
 implementations
 implemented
 implementers
@@ -7995,6 +8066,7 @@ important
 importantly
 imported
 importer
+importers
 importgraph
 importing
 imports
@@ -8133,6 +8205,8 @@ indicative
 indicator
 indicators
 indices
+indie
+indigenous
 indigo
 indirect
 indirection
@@ -8335,6 +8409,7 @@ installer
 installers
 installing
 installment
+installments
 installs
 instance
 instance's
@@ -8443,6 +8518,7 @@ interchangeably
 intercom
 interconnected
 interconnects
+interdependent
 interdisciplinary
 interest
 interested
@@ -8463,6 +8539,7 @@ interior
 interlacing
 interleave
 interleaved
+interlinked
 intermediaries
 intermediary
 intermediate
@@ -8488,6 +8565,7 @@ interoperability
 interoperable
 interoperate
 interpersonal
+interplay
 interpolate
 interpolated
 interpolating
@@ -8650,6 +8728,10 @@ irrigation
 irritate
 irritating
 is
+is-land
+is-legacy
+is-missing
+is-powerless
 isjunk
 island
 islands
@@ -8904,6 +8986,7 @@ kicking
 kickoff
 kicks
 kid
+kidding
 kidnapped
 kidneys
 kids
@@ -9097,6 +9180,7 @@ layering
 layers
 laying
 layout
+layout's
 layouts
 lays
 lazar
@@ -9111,9 +9195,11 @@ lazyloaded
 lazysizes
 lb
 lc
+lch
 lcov
 lcov-report
 ld
+ldd
 le
 lead
 leader
@@ -9249,6 +9335,7 @@ liberated
 liberties
 liberty
 libgen-downloader
+libnvidia-glcore
 libp
 librarian
 librarians
@@ -9326,6 +9413,7 @@ line's
 lineage
 linear
 linearly
+linebreak
 linebreaks
 lined
 linejunk
@@ -9407,6 +9495,7 @@ llm
 llmock
 lng
 load
+load-css
 load-files
 load-grunt-config
 loadable
@@ -9439,6 +9528,7 @@ localizations
 localize
 localized
 localizer
+localizing
 locally
 locals
 locatable
@@ -9529,6 +9619,7 @@ lookup
 lookups
 loop
 loopback
+loophole
 looping
 loops
 loose
@@ -9540,6 +9631,7 @@ lords
 lorien
 lorien-stack
 lose
+losers
 loses
 losing
 loss
@@ -9766,6 +9858,7 @@ marble
 marbles
 marcduiker
 margin
+margin-inline-start
 margin-right
 marginal
 marginalized
@@ -9791,6 +9884,7 @@ marks
 markup
 markups
 marmelab
+marquee
 marred
 marriage
 married
@@ -9830,6 +9924,7 @@ material-ui
 materialized
 materially
 materials
+mates
 math
 math-helpers
 mathbb
@@ -9936,6 +10031,7 @@ memberships
 membrane
 memcache
 memcached
+memcpy
 meme
 memes
 memo
@@ -10155,6 +10251,7 @@ minus
 minute
 minutes
 miracle
+mired
 mirror
 mirrored
 mirroring
@@ -10182,6 +10279,7 @@ mistake
 mistaken
 mistakenly
 mistakes
+misunderstand
 misunderstanding
 misunderstandings
 misuse
@@ -10197,6 +10295,7 @@ mixed
 mixer
 mixes
 mixin
+mixin-exists
 mixing
 mixins
 mixture
@@ -10251,6 +10350,7 @@ moderated
 moderation
 moderators
 modern
+modern-compiler
 modernism
 modernize
 modernized
@@ -10275,6 +10375,7 @@ modularize
 modularized
 module
 module's
+module-functions
 module-level
 module-name
 module-per-module
@@ -10303,6 +10404,7 @@ mongoimport
 mongoose
 mongoose-autopopulate
 monika
+moniker
 monitor
 monitored
 monitoring
@@ -10368,6 +10470,7 @@ motivations
 motive
 motives
 motor
+motto
 mould
 mount
 mountable
@@ -10487,6 +10590,7 @@ musical
 musician
 musicians
 musl
+musl-based
 mussels
 must
 must-have
@@ -10506,6 +10610,7 @@ mutator
 mutators
 mute
 muted
+mutex
 mutual
 mutually
 mweststrate
@@ -10627,6 +10732,7 @@ nearing
 nearly
 neat
 neatly
+neccessary
 necessarily
 necessary
 necessity
@@ -10782,6 +10888,7 @@ nicer
 niche
 nickel
 nickname
+nicknames
 nifty
 night
 night's
@@ -10835,6 +10942,7 @@ node-libcurl
 node-modules
 node-mssql
 node-postgres
+node-sass
 node-server
 node-slug
 node-sqlite
@@ -11030,6 +11138,7 @@ notorious
 notoriously
 noun
 nouns
+nouveau
 novel
 novel's
 novels
@@ -11090,6 +11199,7 @@ nutshell
 nuxt
 nuxtjs
 nvarchar
+nvidia
 nvim
 nvm
 nvmrc
@@ -11206,6 +11316,7 @@ official
 officially
 officials
 offline
+offload
 offscreen
 offset
 offsets
@@ -11219,6 +11330,7 @@ oil
 ok
 okay
 okikio
+oklab
 oklch
 ol
 old
@@ -11399,6 +11511,8 @@ ora
 oracle
 oral
 orange
+orange-oklch
+orange-rgb
 orbit
 orbit-components
 orbiting
@@ -11636,6 +11750,7 @@ package-specific
 packaged
 packagename
 packager
+packagers
 packages
 packaging
 packed
@@ -11824,6 +11939,7 @@ patch-based
 patch-commit
 patch-package
 patched
+patchelf
 patcher
 patches
 patching
@@ -11944,6 +12060,7 @@ percentage
 percentages
 perception
 perceptual
+perceptually
 perf
 perfect
 perfectly
@@ -12029,6 +12146,7 @@ pgsql
 pgvector
 pgwire
 phabricator
+phantom
 phantomjs
 pharmaceutical
 pharmaceuticals
@@ -12135,6 +12253,7 @@ pitfall
 pitfalls
 pivot
 pivotal
+pivots
 pixel
 pixel-level
 pixel-wise
@@ -12309,6 +12428,7 @@ policies
 policy
 polish
 polished
+polishing
 polite
 politely
 political
@@ -12451,8 +12571,10 @@ powerful
 powerfull
 powerhouse
 powering
+powerless
 powers
 pp
+ppc
 pr
 pr-url
 practical
@@ -12534,6 +12656,7 @@ predefined
 predicate
 predicates
 predict
+predictability
 predictable
 predictably
 predicted
@@ -12830,6 +12953,7 @@ profitable
 profits
 profound
 prog
+progid
 program
 program's
 programatically
@@ -13135,6 +13259,7 @@ qualifying
 qualitative
 qualities
 quality
+quality-of-life
 quantified
 quantifiers
 quantisation
@@ -13243,6 +13368,7 @@ rail
 rails
 railway
 rain
+rainbow
 rained
 rainfall
 rains
@@ -13525,6 +13651,7 @@ rebuild
 rebuilding
 rebuilds
 rebuilt
+rec
 recalculate
 recalculated
 recalculates
@@ -13774,6 +13901,7 @@ regenerate
 regenerated
 regenerates
 regenerating
+regeneration
 regex
 regexes
 regexp
@@ -13868,12 +13996,14 @@ relaying
 relays
 relaytools
 release
+release's
 release-notes
 release-please
 release-source
 released
 releases
 releasing
+relegated
 relegation
 relentlessly
 relevance
@@ -13898,6 +14028,7 @@ reloads
 relocate
 relocated
 relocating
+relocation
 relref
 reluctance
 reluctant
@@ -13915,6 +14046,7 @@ remapping
 remark
 remark-parse
 remarkable
+remarkably
 remarks
 remediation
 remedy
@@ -14652,6 +14784,7 @@ sandbox
 sandboxed
 sandboxes
 sandboxing
+sanding
 sandpack
 sandy
 sane
@@ -14669,6 +14802,9 @@ sap
 sarcophagus
 sash
 sass
+sass-embedded
+sass-loader
+sass-migrator
 sat
 satellite
 satellites
@@ -14954,6 +15090,7 @@ semi-structured
 semi-supervised
 semicolon
 semicolons
+seminal
 seminar
 seminars
 semver
@@ -15026,6 +15163,7 @@ serialport
 series
 serious
 seriously
+seriousness
 servant
 servants
 serve
@@ -15182,12 +15320,14 @@ shocked
 shocking
 shocks
 shockwaves
+shoe
 shoes
 shoestring
 shoot
 shooting
 shoots
 shop
+shop's
 shop-api-operation
 shoplifter
 shoppers
@@ -15529,6 +15669,7 @@ snaps
 snapshot
 snapshot-diff
 snapshots
+sneak
 sni
 sniff
 snip
@@ -15642,6 +15783,7 @@ sovereign
 soybean
 sp
 space
+space's
 space-separated
 spacebar
 spacer
@@ -15719,6 +15861,7 @@ speed
 speeding
 speeds
 speedup
+speedy
 spell
 spellchecking
 spelled
@@ -15828,6 +15971,7 @@ srcdoc
 srcset
 ss
 sse
+ssg
 ssh
 ssim
 ssl
@@ -15881,6 +16025,7 @@ stampino
 stance
 stand
 stand-alone
+stand-out
 standalone
 standard
 standard-version
@@ -15995,6 +16140,7 @@ stereotypes
 steroid
 steroids
 steward
+stewards
 stewardship
 sth
 stick
@@ -16205,6 +16351,7 @@ styleguide
 stylelint
 styles
 stylesheet
+stylesheet's
 stylesheet-syntax
 stylesheets
 stylet
@@ -16285,6 +16432,7 @@ subpackage
 subpage
 subpages
 subpath
+subpaths
 subproject
 subqueries
 subquery
@@ -16334,6 +16482,7 @@ subtitle
 subtle
 subtleties
 subtlety
+subtly
 subtract
 subtracted
 subtracting
@@ -16902,6 +17051,7 @@ testutil
 testwatch
 tex
 text
+text-align
 text-based
 text-decoration
 text-gray
@@ -17144,6 +17294,7 @@ tin
 tina
 tina-cloud-starter
 tinacms
+tinkering
 tinro
 tint
 tinted
@@ -17176,6 +17327,7 @@ tmp
 to
 to-do
 to-dos
+to-space
 toast
 toasts
 tobacco
@@ -17588,6 +17740,7 @@ tsunami
 tsx
 tsyringe
 ttl
+tty
 ttypescript
 tub
 tube
@@ -17746,6 +17899,7 @@ ultimately
 ultra
 ultra-simple
 ultrasound
+um
 umbrella
 umd
 umi
@@ -17806,9 +17960,11 @@ uncover
 uncovered
 uncovering
 uncovers
+undeclared
 undefiend
 undefined
 under
+under-the-hood
 underestimated
 underflow
 undergo
@@ -17974,6 +18130,7 @@ unprocessed
 unprotected
 unpublished
 unqualified
+unquote
 unquoted
 unravel
 unreachable
@@ -18017,6 +18174,7 @@ unspoken
 unstable
 unstaged
 unstructured
+unstuck
 unstyled
 unsubscribe
 unsubscribed
@@ -18183,6 +18341,7 @@ utilised
 utilities
 utility
 utility-first
+utility-like
 utilization
 utilize
 utilized
@@ -18277,6 +18436,7 @@ vast
 vastly
 vault
 vaults
+vc
 vcbuild
 vdom
 vec
@@ -18295,6 +18455,8 @@ velocity-animate
 vending
 vendor
 vendor's
+vendor-neutral
+vendor-prefixed
 vendor-specific
 vendored
 vendors
@@ -18380,6 +18542,7 @@ videojs
 videos
 view
 view's
+viewable
 viewed
 viewer
 viewer's
@@ -18773,6 +18936,7 @@ whiteboard
 whitelist
 whitelisted
 whitelisting
+whiteness
 whitepaper
 whitespace
 whitespaces
@@ -18862,6 +19026,7 @@ wishing
 wit
 witchcraft
 with
+with-private
 withastro
 withdrawal
 withdrawn
@@ -19015,6 +19180,7 @@ x-spreadsheet
 x-tree-view
 x-www-form-urlencoded
 xaviergonz
+xbps-src
 xcode-select
 xcodeproj
 xcworkspace
@@ -19049,6 +19215,7 @@ xxl
 xxx
 xxxx
 xyz
+xyz-d
 y'all
 y-axis
 ya
