@@ -405,7 +405,6 @@ aimed
 aiming
 aims
 air
-airbnb
 airbrick
 aircraft
 airline
@@ -437,7 +436,6 @@ alerts
 algebra
 algebraic
 algebras
-algolia
 algorithm
 algorithmic
 algorithms
@@ -532,7 +530,6 @@ am
 amassed
 amateur
 amazing
-amazon
 amazonaws
 ambassador
 ambassadors
@@ -663,7 +660,6 @@ anticipate
 anticipated
 anticipating
 anticipation
-antigravity
 antiquus
 antisocial
 antitrust
@@ -691,7 +687,6 @@ api
 api-cli
 api-doc-block-description-example
 api-extractor
-api-only
 apicache
 apify
 apikey
@@ -700,7 +695,6 @@ apis
 apiwatch
 apk
 apng
-apollo
 apollo-angular
 apollo-boost
 apollo-client
@@ -903,7 +897,6 @@ artist
 artistic
 artists
 arts
-artsy
 artwork
 as
 as-is
@@ -914,7 +907,6 @@ ascending
 ascii
 asdf
 ash
-asian
 asians
 aside
 ask
@@ -993,7 +985,6 @@ asterisk
 asterisks
 asthma
 astonished
-astro
 astro-component
 astro-d
 astrodone
@@ -1236,7 +1227,6 @@ axis
 az
 azure
 ba
-babel
 babel-core
 babel-jest
 babel-loader
@@ -1547,7 +1537,6 @@ big-utils
 bigger
 biggest
 bigint
-bigquery
 bike
 bikes
 bilateral
@@ -1588,7 +1577,6 @@ bit
 bit-dev
 bit-javascript
 bit-true
-bitbucket
 bite
 bites
 bitly
@@ -1859,7 +1847,6 @@ bricks
 bridge
 bridge's
 bridges
-bridgetown
 bridgetown-foundation
 bridgetown-view-component
 bridging
@@ -1876,7 +1863,6 @@ bring
 bringing
 brings
 brink
-britecharts
 brittle
 broad
 broadband
@@ -2058,7 +2044,6 @@ cables
 cache
 cache's
 cache-base
-cache-control
 cache-first
 cache-manager
 cacheable
@@ -2108,7 +2093,6 @@ calling
 callout
 callouts
 calls
-callstack
 calm
 calmer
 calmly
@@ -2547,7 +2531,6 @@ cipher
 ciphersuite
 ciphertext
 circle
-circleci
 circles
 circling
 circuit
@@ -2621,7 +2604,6 @@ classnames-order
 classnames-template-literals
 classroom
 classrooms
-claude
 clauderic
 claudia
 clause
@@ -2715,8 +2697,6 @@ cloud
 cloud-based
 cloud-native
 cloudevents
-cloudflare
-cloudformation
 cloudgraph
 clouds
 clr
@@ -2807,12 +2787,10 @@ codemods
 codename
 codenamed
 codeowners
-codepen
 codepoint
 coder
 coders
 codes
-codesandbox
 codeword
 codex
 coding
@@ -2979,7 +2957,6 @@ committers
 committing
 commodity
 common
-commonjs
 commonly
 commonly-used
 commons
@@ -3365,7 +3342,6 @@ content-addressable
 content-addressed
 content-encoding
 content-focused
-content-type
 content-type-builder
 content-types
 contenteditable
@@ -3578,7 +3554,6 @@ costly
 costs
 coturn
 couch
-couchdb
 could
 could've
 couldn't
@@ -3762,7 +3737,6 @@ crosswalk
 crowd
 crowd-sourced
 crowded
-crowdin
 crowds
 crown
 crs-simple
@@ -3805,7 +3779,6 @@ csv
 csvdata
 csvtojson
 ctor
-ctrl
 cts
 ctx
 ctxpack
@@ -4054,7 +4027,6 @@ debate
 debated
 debates
 debconf
-debian
 debit
 debounce
 debounced
@@ -4071,7 +4043,6 @@ debuggers
 debugging
 debuglog
 debut
-dec
 decade
 decades
 decay
@@ -4163,7 +4134,6 @@ deep
 deepens
 deeper
 deepest
-deepkit
 deeplearn
 deeply
 deer
@@ -4281,7 +4251,6 @@ demos
 denial
 denied
 denies
-deno
 denominator
 denote
 denoted
@@ -4684,7 +4653,6 @@ discontinued
 discontinuing
 discontinuous
 discord
-discordeno
 discordx
 discount
 discounted
@@ -4829,7 +4797,6 @@ division
 divisions
 divorce
 divs
-django
 dkr
 dll
 dlopen
@@ -4872,7 +4839,6 @@ documentation
 documented
 documenting
 documents
-docusaurus
 docx
 docx-editor
 docz
@@ -4974,7 +4940,6 @@ downward
 dozen
 dozens
 dpi
-dr
 draft
 drafted
 drafting
@@ -5252,7 +5217,6 @@ elaborate
 elaborated
 elapsed
 elastic
-elasticsearch
 elder
 elderly
 eldest
@@ -5474,7 +5438,6 @@ engineered
 engineering
 engineers
 engines
-english
 enhance
 enhanced
 enhancement
@@ -5505,7 +5468,6 @@ enroll
 enrolled
 enrollment
 enrolment
-enron
 ensemble
 enslaved
 ensuing
@@ -5646,7 +5608,6 @@ escaped
 escapes
 escaping
 escrow
-eslint
 eslint-config
 eslint-config-airbnb-base
 eslint-config-custom
@@ -5696,7 +5657,6 @@ estimator
 estimators
 estranged
 et
-etag
 etc
 eth
 ethanol
@@ -5942,7 +5902,6 @@ explosion
 explosions
 explosive
 explosives
-expo
 expo-air
 expo-cli
 expo-document-picker
@@ -6036,7 +5995,6 @@ facade
 facades
 face
 face-to-face
-facebook
 faced
 faces
 facet
@@ -6146,7 +6104,6 @@ fast-redact
 faster
 fastest
 fastest-growing
-fastify
 fastify-compress
 fastify-plugin
 fat
@@ -6280,7 +6237,6 @@ fighter
 fighting
 fights
 figlet
-figma
 figure
 figured
 figures
@@ -6361,17 +6317,14 @@ finishes
 finishing
 finite
 fire
-firebase
 firebase-admin
 firebase-tools
 firebaserc
 fired
 firefighters
-firefox
 firehose
 firehouse
 fires
-firestore
 firewall
 firewalls
 firing
@@ -6449,7 +6402,6 @@ flashes
 flashing
 flashy
 flat
-flatfile
 flatpickr
 flatten
 flattened
@@ -6653,7 +6605,6 @@ former
 formerly
 formidable
 formify
-formik
 forming
 formql
 forms
@@ -6753,7 +6704,6 @@ freezer
 freezes
 freezing
 freight
-french
 frequency
 frequent
 frequently
@@ -6919,7 +6869,6 @@ gathered
 gathering
 gatherings
 gathers
-gatsby
 gatsby-config
 gatsby-highlight-code-line
 gatsby-theme-docz
@@ -6939,7 +6888,6 @@ gears
 geckodriver
 geese
 gem
-gemini
 gems
 gen
 gender
@@ -7035,13 +6983,10 @@ git
 git-hooks
 git-hosted
 gitconfig
-github
 githubusercontent
 gitignore
 gitignored
-gitlab
 gitlab-ci
-gitter
 give
 given
 gives
@@ -7080,7 +7025,6 @@ glslify
 glue
 glued
 glyph
-gmail
 gnome
 gnome-infrastructure
 gnomon
@@ -7111,7 +7055,6 @@ good-looking
 goodbye
 goodies
 goods
-google
 goose
 goroutine
 goroutines
@@ -7150,7 +7093,6 @@ grades
 gradient
 gradients
 grading
-gradle
 gradual
 gradually
 graduate
@@ -7181,7 +7123,6 @@ granular
 granularities
 granularity
 graph
-graphcommerce
 graphcool
 grapheme
 graphene
@@ -7192,9 +7133,7 @@ graphile
 graphile-build
 graphile-build-pg
 graphile-export
-graphiql
 graphite
-graphql
 graphql-code-generator
 graphql-compose
 graphql-compose-mongoose
@@ -7233,7 +7172,6 @@ grassroots
 grateful
 grating
 gratitude
-grav
 gravatar
 gravel
 gravitational
@@ -7388,7 +7326,6 @@ halted
 halting
 halves
 halyard
-hamburg
 hamburger
 hammer
 hand
@@ -7404,7 +7341,6 @@ handful
 handheld
 handing
 handle
-handlebars
 handlebars-helpers
 handlebars-lang
 handled
@@ -7473,7 +7409,6 @@ hashing
 hashtags
 hasn't
 hassle
-hasura
 hat
 hatch
 hatches
@@ -7589,11 +7524,9 @@ here's
 hereby
 heredocs
 herein
-hermes
 hero
 heroes
 heroine
-heroku
 herokuapp
 hers
 herself
@@ -7719,7 +7652,6 @@ hollyhock
 holographic
 holomorphic
 home
-homebrew
 homeland
 homeless
 homelessness
@@ -7958,7 +7890,6 @@ idioms
 idiosyncratic
 idle
 idling
-idp
 ids
 idx
 idyllic
@@ -8604,7 +8535,6 @@ interviewed
 interviewing
 interviews
 intimidating
-intl
 intl-messageformat
 intl-meta
 into
@@ -8753,12 +8683,10 @@ issuer
 issuers
 issues
 issuing
-istanbul
 it
 it'd
 it'll
 it's
-italian
 italic
 italics
 itch
@@ -8797,8 +8725,6 @@ jars
 jashkenas
 jasmine
 jasminejell
-java
-javascript
 jaw
 jazz
 jcreighton
@@ -8816,7 +8742,6 @@ jest-react-native
 jest-runner
 jest-worker
 jet
-jetbrains
 jets
 jexpr
 jit-grunt
@@ -8829,7 +8754,6 @@ jobs
 jobsmith
 jobvite
 joe
-john
 joi
 join
 join-based
@@ -8867,7 +8791,6 @@ jsbin
 jscodeshift
 jsconfig
 jsdelivr
-jsdoc
 jsdom
 jsfiddle
 jshint
@@ -8905,7 +8828,6 @@ jumps
 junction
 junior
 juniors
-junit
 junk
 jurisdiction
 just
@@ -9051,11 +8973,9 @@ koa-graphql
 koa-session
 koajs
 kosko
-kotlin
 kts
 kube
 kubectl
-kubernetes
 kubernetes-models
 kue
 kustomize
@@ -9111,7 +9031,6 @@ lane
 lanes
 lang
 langauge
-langchain
 langs
 language
 language's
@@ -9149,7 +9068,6 @@ latent
 later
 lateral
 latest
-latin
 latitude
 latter
 lattice
@@ -9290,7 +9208,6 @@ lenient
 lens
 lenses
 leq
-lerna
 lesion
 lesions
 less
@@ -9445,7 +9362,6 @@ linter
 linters
 linting
 lints
-linux
 liquid
 liquidity
 list
@@ -9467,7 +9383,6 @@ listserv
 lit
 lit-apollo
 lit-element
-litellm
 literacy
 literal
 literally
@@ -9484,7 +9399,6 @@ little-api
 live
 live-reload
 live-reloading
-liveblocks
 lived
 lively
 liver
@@ -9558,7 +9472,6 @@ log's
 log-concave
 log-in
 logarithm
-logdna
 logdown
 logfile
 logfmt
@@ -9587,7 +9500,6 @@ logs
 logto
 lol
 lolex
-london
 lone
 lonely
 long
@@ -9712,7 +9624,6 @@ machine-readable
 machinery
 machines
 machining
-macos
 macro
 macros
 mad
@@ -9823,7 +9734,6 @@ manner
 manpages
 manse
 mansion
-mantine
 manual
 manual-review
 manually
@@ -9864,7 +9774,6 @@ marginal
 marginalized
 marginally
 margins
-mariadb
 marijuana
 marine
 mark
@@ -10012,7 +9921,6 @@ medicines
 mediocre
 medium
 medium-sized
-medplum
 meet
 meetalva
 meeting
@@ -10121,7 +10029,6 @@ methods
 metres
 metric
 metrics
-metro
 metropolis
 mget
 mgmt
@@ -10138,7 +10045,6 @@ microscopy
 microsecond
 microservice
 microservices
-microsoft
 microtask
 microtasks
 microwave
@@ -10312,7 +10218,6 @@ mobile
 mobile-first
 mobile-friendly
 mobility
-mobx
 mobx-logger
 mobx-react
 mobx-react-lite
@@ -10355,7 +10260,6 @@ modernism
 modernize
 modernized
 modernizing
-modernizr
 modes
 modest
 modifiable
@@ -10399,7 +10303,6 @@ monaco-editor
 monetary
 money
 mongo
-mongodb
 mongoimport
 mongoose
 mongoose-autopopulate
@@ -10645,13 +10548,11 @@ myproject
 myriad
 myself
 mysite
-mysql
 mysteries
 mysterious
 mystery
 myth
 na
-nacl
 nacl-fast
 nailed
 nails
@@ -10787,13 +10688,11 @@ nest-commander-testing
 nestable
 nested
 nesting
-nestjs
 nestjs-cls
 nestjs-query
 nestled
 net
 netball
-netlify
 nets
 netting
 network
@@ -10853,9 +10752,7 @@ next-swc
 next-themes
 next-transpile-modules
 next-ui
-nextauth
 nextauthjs
-nextjs
 nextjs-app
 nextjs-notion-starter-kit
 nextjs-pwa-firebase-boilerplate
@@ -10948,7 +10845,6 @@ node-slug
 node-sqlite
 node-style
 node-tnef
-nodejs
 nodejs-sec
 nodemailer
 nodemation
@@ -11093,7 +10989,6 @@ norms
 north
 northern
 northfieldfood
-northwind
 noscript
 nose
 not
@@ -11143,7 +11038,6 @@ novel
 novel's
 novels
 novice
-novu
 now
 nowadays
 nowhere
@@ -11189,14 +11083,12 @@ numerical
 numerically
 numerous
 numrender
-nunjucks
 nurse
 nurses
 nursing
 nutrients
 nuts
 nutshell
-nuxt
 nuxtjs
 nvarchar
 nvidia
@@ -11212,7 +11104,6 @@ nyc
 nycpython
 nyiso
 o'clock
-oauth
 oazapfts
 obey
 obfuscate
@@ -11412,18 +11303,13 @@ open-ended
 open-match
 open-source
 open-wa
-openai
-openapi
-openclaw
 openclaw-weixin
 opencode
-opencollective
 opencrud
 opendd
 opendds
 opened
 opener
-openid
 openid-client
 opening
 openings
@@ -11431,8 +11317,6 @@ openly
 opens
 opensource
 openssl
-openstack
-opentelemetry
 openupm
 openupm-cli
 openweathermap
@@ -11961,7 +11845,6 @@ patient's
 patient-focused
 patiently
 patients
-patreon
 patron
 patronizing
 patrons
@@ -12382,7 +12265,6 @@ pmndrs
 pneumonia
 png
 pngjs
-pnp
 pnpify
 pnpm
 pnpm-lock
@@ -12529,7 +12411,6 @@ post's
 post-processed
 post-processing
 postal
-postcss
 postcss-custom-properties
 postcss-preset-env
 postcss-scss
@@ -12540,8 +12421,6 @@ posterior
 posters
 postfix
 postgraphile
-postgres
-postgresql
 posting
 postings
 postinstall
@@ -12555,7 +12434,6 @@ potential
 potentially
 potentials
 pouch
-pouchdb
 pound
 pounds
 pour-over
@@ -12857,11 +12735,9 @@ priority
 priors
 prism
 prism-include-languages
-prisma
 prisma-ecommerce
 prisma-labs
 prismadb
-prismic
 prismjs
 prison
 prisoner
@@ -12904,7 +12780,6 @@ processes
 processing
 processor
 processors
-procfile
 procfs
 procrastination
 procurement
@@ -12994,7 +12869,6 @@ projective
 projector
 projects
 prolonged
-prometheus
 prominence
 prominent
 prominently
@@ -13244,7 +13118,6 @@ qnm
 qquad
 qr
 qs
-qt
 quadrant
 quagga
 quaint
@@ -13325,7 +13198,6 @@ quit
 quite
 quiz
 quizzes
-qunit
 quo
 quota
 quotas
@@ -13336,7 +13208,6 @@ quoted
 quotes
 quotient
 quoting
-qwik
 ra
 ra-data-opencrud
 ra-search
@@ -13365,7 +13236,6 @@ raf
 rages
 raid
 rail
-rails
 railway
 rain
 rainbow
@@ -13576,7 +13446,6 @@ reactions
 reactive
 reactively
 reactivity
-reactjs
 reactor
 reacts
 read
@@ -13786,7 +13655,6 @@ redirecting
 redirection
 redirections
 redirects
-redis
 redistribute
 redistributed
 redistribution
@@ -13817,7 +13685,6 @@ redux-toolkit
 reduxjs
 redwood
 redwood-app
-redwoodjs
 reentrant
 reevaluated
 reexport
@@ -13904,7 +13771,6 @@ regenerating
 regeneration
 regex
 regexes
-regexp
 regexps
 regime
 region
@@ -14222,7 +14088,6 @@ require
 require-directory
 require-trusted-types-for
 required
-requirejs
 requirement
 requirements
 requires
@@ -14585,10 +14450,8 @@ rolling
 rollkeep
 rollout
 rolls
-rollup
 rollup-plugin
 rollup-plugin-svelte
-roman
 romance
 romantic
 roof
@@ -14720,7 +14583,6 @@ rustc
 ruthless
 rw
 rwfw
-rxjs
 rxjs-marbles
 rxjs-websockets
 rye
@@ -14760,7 +14622,6 @@ salad
 salaries
 salary
 sale
-saleor
 sales
 saliency
 salient
@@ -14938,7 +14799,6 @@ scrollbars
 scrolled
 scrolling
 scrolls
-scrollview
 scrub
 scrubber
 scrubbing
@@ -15193,7 +15053,6 @@ session
 session's
 sessions
 set
-set-cookie
 set-icon
 set-splash
 set-up
@@ -15702,7 +15561,6 @@ software's
 soggy
 soil
 solace
-solana
 solar
 sold
 soldered
@@ -15948,7 +15806,6 @@ spy
 spying
 sql
 sqlbak
-sqlite
 sqlshape
 sqs
 squad
@@ -15985,7 +15842,6 @@ stably
 stack
 stacked
 stacking
-stackoverflow
 stacks
 stacktrace
 stadium
@@ -16197,7 +16053,6 @@ storing
 storm
 story
 story's
-storyblok
 storybook
 storybook-addon-compiler-babel-auto-install
 storybook-addon-compiler-swc-auto-install
@@ -16225,7 +16080,6 @@ strangely
 stranger
 strangers
 strap
-strapi
 strapi-community
 strapped
 strategic
@@ -16554,10 +16408,8 @@ summits
 sums
 sun
 sun's
-sunday
 sunlight
 sunset
-supabase
 supabase-js
 super
 super-admin
@@ -16769,7 +16621,6 @@ system-wide
 systematic
 systematically
 systemd
-systemjs
 systems
 systolic
 t-shirt
@@ -16804,9 +16655,7 @@ tags
 tail
 tailor
 tailored
-tailwind
 tailwind-merge
-tailwindcss
 tailwindcss-theme-variants
 tailwindcss-theming
 tak
@@ -16839,7 +16688,6 @@ tangled
 tank
 tanks
 tannin
-tanstack
 tap
 tape
 taped
@@ -16968,7 +16816,6 @@ tens
 tense
 tension
 tensions
-tensorflow
 tent
 tentative
 tentatively
@@ -17236,7 +17083,6 @@ tidepool
 tidepoolctl
 tides
 tidewatch
-tidier
 tidierrc
 tidy
 tie
@@ -17305,7 +17151,6 @@ tip
 tipped
 tipping
 tips
-tiptap
 tire
 tired
 tirelessly
@@ -17490,7 +17335,6 @@ tradition
 traditional
 traditionally
 traditions
-traefik
 traffic
 tragedy
 tragic
@@ -17759,7 +17603,6 @@ tuples
 turbine
 turbo
 turbopack-benchmarks
-turborepo
 turborepo-tests
 turbulent
 turkey
@@ -17846,7 +17689,6 @@ typedenv
 typedoc
 typegen
 typeof
-typeorm
 types
 typesafe
 typesafe-i
@@ -17891,7 +17733,6 @@ uid
 uidl
 uids
 uidvalidity
-uint
 uk
 ul
 ultimate
@@ -18035,7 +17876,6 @@ unhappy
 unhealthy
 unhelpful
 uni-directional
-unicode
 unidirectional
 unified
 uniform
@@ -18074,7 +17914,6 @@ universities
 university
 university's
 university-wide
-unix
 unjs
 unknown
 unknowns
@@ -18439,7 +18278,6 @@ vaults
 vc
 vcbuild
 vdom
-vec
 vector
 vectors
 vegetable
@@ -18460,7 +18298,6 @@ vendor-prefixed
 vendor-specific
 vendored
 vendors
-vendure
 ventricle
 vents
 venture
@@ -18474,7 +18311,6 @@ verbatim
 verbose
 verbosity
 verbs
-vercel
 verdaccio
 verdaccio-gitlab
 verdaccio-htpasswd
@@ -18612,7 +18448,6 @@ visuals
 visualstudio
 vitae
 vital
-vite
 vite-ecosystem-ci
 vite-extra
 vite-jest
@@ -18623,8 +18458,6 @@ vite-plugin-million
 vite-plugin-pwa
 vite-plugin-svelte
 vitejs
-vitepress
-vitest
 vitest-environment
 vkrol
 vm
@@ -18670,7 +18503,6 @@ voxels
 vr
 vrn-deco
 vs
-vscode
 vscode-button
 vscode-graphql
 vscode-languageclient
@@ -18679,14 +18511,12 @@ vscode-tslint
 vt
 vtex
 vtexjs
-vue
 vue-eslint-parser
 vue-moment
 vue-router
 vue-tailwind
 vuejs
 vueschool
-vuetify
 vuetifyjs
 vulnerabilities
 vulnerability
@@ -18827,7 +18657,6 @@ webdriver
 webhook
 webhooks
 webinar
-webkit
 webm
 webmanifest
 webp
@@ -18840,14 +18669,11 @@ webpack-hot-middleware
 webpack-pnp-externals
 webpack-related
 webpage
-webrtc
 webserver
 website
 website's
 websites
 websocat
-websocket
-websockets
 webstomp
 webstore
 webview
@@ -18970,8 +18796,6 @@ wife's
 wifi
 wiki
 wiki-style
-wikimedia
-wikipedia
 wil
 wild
 wildcard
@@ -18989,7 +18813,6 @@ windfall
 winding
 window
 windowing
-windows
 winds
 windshield
 wine
@@ -19062,7 +18885,6 @@ woods
 word
 word-of-mouth
 wording
-wordpress
 words
 wore
 work
@@ -19278,9 +19100,7 @@ yours
 yourself
 yourselves
 youth
-youtube
 yum
-yup
 yuri-poliantsev
 yyyy
 yyyy-mm-dd
@@ -19300,7 +19120,6 @@ zero-width
 zerofmt
 zeros
 zettelkasten
-zettlr
 zh
 zimond
 zip
@@ -19323,4 +19142,3 @@ zsh
 zshrc
 zst
 zstd
-zustand

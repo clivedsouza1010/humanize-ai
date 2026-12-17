@@ -17,7 +17,7 @@ This repo's code is under the MIT licence in [LICENSE](LICENSE). That licence co
 No dataset is redistributed here. There are short quotes in `bench/REPORT.md`, and `bench/provenance_test.py` copies a few pull-request template lines from the projects it names. Apart from those, no text from these sources is in the repo. What does ship was fitted on that text:
 
 - `blend.json`, and any versions `retrain.py` saves in `bench/blend-history/`: logistic coefficients, function-word n-gram weights, cut-offs per register and percentile tables of scores.
-- `words.txt`: every lowercase word seen three or more times across the training rows, leaving out labelled texts. The facts check in `--compare` uses it.
+- `words.txt`: every lowercase word seen three or more times across the training rows, leaving out labelled texts and words other sources capitalise mid-sentence (Vite, GitHub, Linux). A word the system dictionary has stays, and so do all-caps names like NVIDIA, since API and URL look the same. It's only rebuilt where `/usr/share/dict/words` exists. The facts check in `--compare` uses it.
 - `metrics.md`, `bench/REPORT.md`, `bench/RETRAIN.md` and `SKILL.md`: accuracy figures per source, and a few short quotes for commentary.
 
 ## Training data

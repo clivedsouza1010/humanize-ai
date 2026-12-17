@@ -1,6 +1,8 @@
 # Tests for build_set.py's normalisation and the artifact gate. Plain asserts, no test dependency.
 # Usage: ~/.cache/humanize/venv/bin/python build_set_test.py
+import contextlib
 import hashlib
+import io
 import json
 import os
 import re
@@ -273,9 +275,11 @@ def test_a_retired_eval_draft_and_a_labelled_texts_words_stay_out():
         assert not any("frobnicators" in r["text"] for r in rows), "the retired draft got into the set"
         assert any("lighthouses" in r["text"] for r in rows), "a draft that isn't retired was dropped too"
         assert any(r["source"] == "feedback" and "zorblax" in r["text"] for r in rows), "the label didn't train"
-        words = open(os.path.join(tmp, "plugin", "skills", "humanize-ai", "scripts", "words.txt")).read().split()
-        assert "lighthouses" not in words and "word" in words, "words.txt wasn't built from the rows"
-        assert "zorblax" not in words, "a labelled text's words shipped in words.txt"
+        # words.txt is only rebuilt where the system dictionary is
+        if os.path.exists(B.SYSTEM_DICT):
+            words = open(os.path.join(tmp, "plugin", "skills", "humanize-ai", "scripts", "words.txt")).read().split()
+            assert "lighthouses" not in words and "word" in words, "words.txt wasn't built from the rows"
+            assert "zorblax" not in words, "a labelled text's words shipped in words.txt"
 
 def test_cover_letters_and_work_emails_train_as_human_and_one_page_stays_on_one_side():
     page = "https://careers.example.edu/sample-letters.pdf"
@@ -311,6 +315,90 @@ def test_the_build_stops_on_a_lopsided_artifact():
                               capture_output=True, text=True)
         assert done.returncode != 0, done.stderr
         assert "artifact 'literal \\n' is one-sided (12 human, 1 ai)" in done.stderr, done.stderr
+
+
+def words_row(text, group):
+    return {"text": text, "source": "gh-human", "group": group}
+
+
+def test_a_name_other_writers_capitalise_stays_out_of_words_txt():
+    # its own docs write it in commands and paths, which is how a name used to get into the list
+    rows = [words_row("Run zarvo start, then edit zarvo.config.js and zarvo build.", "gh:zarvo/zarvo")]
+    rows += [words_row("We moved the blog to Zarvo last spring.", f"gh:blog/{i}") for i in range(3)]
+    assert "zarvo" not in B.everyday_words(rows, set())
+
+
+def test_a_name_only_its_own_project_writes_stays_out():
+    rows = [words_row("Edit zarvo.config.js, zarvo.lock and zarvo/pages. " + "Pages built with Zarvo load fast. " * 11, "gh:zarvo/zarvo")]
+    assert "zarvo" not in B.everyday_words(rows, set())
+
+
+def test_a_word_one_project_names_a_product_after_stays():
+    # one component library is called Plinth, and its docs also say plinth in plain prose
+    rows = [words_row("Fork plinth into your namespace. A plinth is the base. " + "Import the Plinth grid. " * 10 + "See plinth/docs.", "gh:plinth/plinth")]
+    assert "plinth" in B.everyday_words(rows, set())
+
+
+def test_a_dictionary_word_stays_however_often_it_is_capitalised():
+    # without the system dictionary, words.txt is all that says "university" is an everyday word
+    rows = [words_row("A zarvo course. The zarvo campus. Every zarvo has a library.", "wp:a")]
+    rows += [words_row("She taught at the Zarvo of Leeds.", f"wp:{i}") for i in range(5)]
+    assert "zarvo" in B.everyday_words(rows, {"zarvo"})
+    assert "zarvo" not in B.everyday_words(rows, set())
+
+
+def test_acronyms_and_headings_are_not_counted_as_names():
+    # ZARVO is capitalised wherever it stands, and "Getting Started With Zarvo" is a heading, not a sentence
+    rows = [words_row("Call the zarvo endpoint, then the zarvo key, then zarvo again. Sort the zarvos, count the zarvos, "
+                      "list the zarvos.", "gh:a")]
+    rows += [words_row("Send the ZARVO request and the ZARVOs after it. Getting Started With Zarvo.", f"gh:{i}") for i in range(5)]
+    words = B.everyday_words(rows, set())
+    assert "zarvo" in words and "zarvos" in words, words
+
+
+def test_one_more_source_capitalising_a_word_does_not_make_it_a_name():
+    rows = [words_row("Pour the zarvo, stir the zarvo, then serve the zarvo.", "hn:a")]
+    rows += [words_row("We tried the Zarvo place downtown.", f"hn:{i}") for i in range(2)]
+    assert "zarvo" in B.everyday_words(rows, set())
+
+
+def test_a_projects_paths_are_not_a_lowercase_source():
+    # without this the project's own repo would count as a source writing the word in lowercase
+    rows = [words_row("Edit zarvo.config.js, zarvo/pages and zarvo.lock.", "gh:zarvo/zarvo")]
+    rows += [words_row("We moved the blog to Zarvo last spring.", f"gh:blog/{i}") for i in range(2)]
+    assert "zarvo" not in B.everyday_words(rows, set())
+
+
+def test_a_possessive_counts_as_the_name():
+    # the facts check reads "Zarvo's" as "Zarvo"
+    rows = [words_row("Pour the zarvo, stir the zarvo, then serve the zarvo.", "hn:a")]
+    rows += [words_row("We liked Zarvo's speed.", f"hn:{i}") for i in range(3)]
+    assert "zarvo" not in B.everyday_words(rows, set())
+
+
+def test_commands_paths_and_identifiers_are_code_and_sentences_are_prose():
+    def is_code(text):
+        start = text.index("zarvo")
+        return B.in_code(text, start, start + len("zarvo"))
+    code = ["see zarvo/pages", "npm i @zarvo/core", "run ./zarvo now", "the zarvoOS build", "set zarvo=1"]
+    prose = ["we use zarvo. It works", "run zarvo start", "zarvo, then", "the end is zarvo"]
+    assert [t for t in code if not is_code(t)] == [] and [t for t in prose if is_code(t)] == []
+
+
+def test_without_the_system_dictionary_words_txt_is_left_as_is():
+    # a rebuild without it would drop "university", so the shipped list is the better one
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "words.txt")
+        with open(path, "w") as f:
+            f.write("shipped\n")
+        kept, B.SYSTEM_DICT = B.SYSTEM_DICT, os.path.join(tmp, "missing")
+        try:
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                B.write_words([words_row("word word word", "gh:a")], path)
+        finally:
+            B.SYSTEM_DICT = kept
+        assert open(path).read() == "shipped\n"
+        assert "wamerican" in err.getvalue(), err.getvalue()
 
 
 def main():
