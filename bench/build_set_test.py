@@ -380,7 +380,7 @@ def test_commands_paths_and_identifiers_are_code_and_sentences_are_prose():
     def is_code(text):
         start = text.index("zarvo")
         return B.in_code(text, start, start + len("zarvo"))
-    code = ["see zarvo/pages", "npm i @zarvo/core", "run ./zarvo now", "the zarvoOS build", "set zarvo=1"]
+    code = ["see zarvo/pages", "npm i @zarvo/core", "run ./zarvo now", "the zarvoOS build", "set zarvo=1", "cd zarvo/ first", "zarvo/"]
     prose = ["we use zarvo. It works", "run zarvo start", "zarvo, then", "the end is zarvo"]
     assert [t for t in code if not is_code(t)] == [] and [t for t in prose if is_code(t)] == []
 
@@ -399,6 +399,34 @@ def test_without_the_system_dictionary_words_txt_is_left_as_is():
             B.SYSTEM_DICT = kept
         assert open(path).read() == "shipped\n"
         assert "wamerican" in err.getvalue(), err.getvalue()
+
+
+def test_words_txt_is_only_replaced_by_a_finished_list():
+    with tempfile.TemporaryDirectory() as tmp:
+        path, dict_path = os.path.join(tmp, "words.txt"), os.path.join(tmp, "dict")
+        for name, text in ((path, "shipped\n"), (dict_path, "word\n")):
+            with open(name, "w") as f:
+                f.write(text)
+        rows = [words_row("word word word", "gh:a")]
+
+        def stopped(rows, dictionary):
+            raise RuntimeError("stopped mid-scan")
+
+        kept = B.everyday_words, B.SYSTEM_DICT
+        B.SYSTEM_DICT = dict_path
+        try:
+            B.everyday_words = stopped
+            try:
+                B.write_words(rows, path)
+            except RuntimeError:
+                pass
+            assert open(path).read() == "shipped\n", repr(open(path).read())
+            B.everyday_words = kept[0]
+            B.write_words(rows, path)
+        finally:
+            B.everyday_words, B.SYSTEM_DICT = kept
+        assert open(path).read() == "word\n", repr(open(path).read())
+        assert sorted(os.listdir(tmp)) == ["dict", "words.txt"], os.listdir(tmp)
 
 
 def main():

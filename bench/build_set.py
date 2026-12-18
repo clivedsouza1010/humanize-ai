@@ -157,13 +157,14 @@ SYSTEM_DICT = "/usr/share/dict/words"
 LOWERCASE = re.compile(r"(?<![\w'-])[a-z][a-z'-]*[a-z]")
 # a capital right after a plain lowercase word is mid-sentence, so it isn't a heading or a sentence start
 CAPITALISED = re.compile(r"(?<![\w'-])[a-z]+ ([A-Z][A-Za-z'-]*[A-Za-z])")
-CODE_BEFORE, CODE_AFTER = set("./@:_=~$#\\<{["), set("./_@=(:<{[")
+CODE_BEFORE, CODE_AFTER = set("./@:_=~$#\\<{["), set("._@=(:<{[")
 
 
 def in_code(text, start, end):
-    # "vite.config.js", "@scope/name", "port=3000", and the "mac" of macOS
+    # "vite.config.js", "@scope/name", "src/", "port=3000", and the "mac" of macOS; "zarvo. It" is still prose
     before, after = text[start - 1] if start else " ", text[end:end + 2]
-    return before in CODE_BEFORE or after[:1].isupper() or (after[:1] in CODE_AFTER and after[1:].isalnum())
+    return (before in CODE_BEFORE or after[:1] == "/" or after[:1].isupper()
+            or (after[:1] in CODE_AFTER and after[1:].isalnum()))
 
 
 def everyday_words(rows, dictionary):
@@ -211,8 +212,11 @@ def write_words(rows, path):
               file=sys.stderr)
         return
     dictionary = {w.strip() for w in open(SYSTEM_DICT) if w[:1].islower()}
-    with open(path, "w") as f:
-        f.write("\n".join(everyday_words(rows, dictionary)) + "\n")
+    # a stopped build leaves the old list, never an empty or half-written one
+    words = everyday_words(rows, dictionary)
+    with open(path + ".tmp", "w") as f:
+        f.write("\n".join(words) + "\n")
+    os.replace(path + ".tmp", path)
 
 
 def main():

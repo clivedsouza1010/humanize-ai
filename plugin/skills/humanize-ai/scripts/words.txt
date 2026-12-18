@@ -6934,7 +6934,6 @@ geofeed
 geographic
 geographical
 geography
-geojson
 geolocation
 geom
 geometric
