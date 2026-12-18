@@ -251,7 +251,16 @@ def test_a_long_text_with_no_commas_is_reported_but_not_scored_for_it():
     assert D.rewriter_sign(long.replace("late and", "late\uff0c and", 1), 170, "prose") == {}
 
 def test_markdown_the_parser_cannot_read_is_skipped_not_raised():
-    assert D.parse_md("[]:A:") == []
+    # which text crashes the parser depends on its version ("[]:A:" did in 2.2.0, not in the pinned 4.2.0), so break it here
+    class Broken:
+        def parse(self, text):
+            raise IndexError("string index out of range")
+
+    kept, D.MD = D.MD, Broken()
+    try:
+        assert D.parse_md("[^1]: Title: words") == []
+    finally:
+        D.MD = kept
 
 
 def test_markdown_the_parser_can_read_is_left_alone():
