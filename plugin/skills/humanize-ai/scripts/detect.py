@@ -870,6 +870,11 @@ def unwrap(markdown):
     return "\n".join(lines)
 
 
+# an address holds no backtick or quote mark, so it can't take the one that opens a code span or a quote,
+# and a code span closes on a run of backticks as long as the one that opened it
+MARKED = re.compile(r"[^\s`\"]+@[^\s`\"]+\.\w+|[@#]\w+|(?<!`)(`+)[^`\n].*?(?<!`)\1(?!`)|\"[^\"\n]*\"")
+
+
 def facts(text):
     # code blocks are checked whole by compare(), so facts come from the prose around them
     prose = strip_code(text)
@@ -877,7 +882,14 @@ def facts(text):
     flat = fact_text(unwrap(prose))
     found = {m.replace(",", "") for m in re.findall(r"\d[\d,.:/%]*\d%?|\d%?", flat)}
     found |= {u.rstrip(".,;:!?)'\"") for u in re.findall(r"https?://\S+", flat)}
-    found |= set(re.findall(r"\S+@\S+\.\w+|[@#]\w+|`[^`\n]+`|\"[^\"\n]{3,80}\"", flat))
+    # one pass, so a code span or a quote keeps any handle or address inside it
+    for m in MARKED.finditer(flat):
+        # every quote is taken as a pair, so one too short or too long to be a fact can't shift the pairs after it
+        if m[0][0] != '"' or 3 <= len(m[0]) - 2 <= 80:
+            found.add(m[0])
+        else:
+            # a passage in quotes is no fact of its own, but the code and names in it are
+            found |= {n[0] for n in MARKED.finditer(m[0][1:-1])}
     for sentence in split_sentences(fact_text(prose)):
         start = True
         for tok in sentence.split():

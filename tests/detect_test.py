@@ -350,6 +350,32 @@ def test_a_quote_mark_does_not_pair_with_one_in_the_next_list_item():
     assert result["missing"] == ["30"] and result["added"] == ["76"], result
 
 
+PASSAGE = "Plan monthly support abroad with a spending cap, a target in the recipient's currency, and the fees"
+PAIRINGS = [
+    # a quote too long to be a fact still closes, so its closing mark doesn't open the next quote
+    (f'description: "{PASSAGE}"\ndate: "2026-09-25"', ['"2026-09-25"']),
+    # and what it holds is still read
+    ('- "The `Astro.redirect()` example on the Routing page uses `return` outside a function, so it throws."',
+     ["`Astro.redirect()`", "`return`"]),
+    # an address can't take the backtick that opens a code span
+    ("Use `@napplet/vite-plugin@0.15.0`, with core at `0.32.0`.", ["`0.32.0`", "`@napplet/vite-plugin@0.15.0`"]),
+    # a code span closes on a run of backticks as long as the one that opened it
+    ("A shortcut to `` querySelector(`[data-testid]`) `` that takes a `TextMatch`.",
+     ["`TextMatch`", "`` querySelector(`[data-testid]`) ``"]),
+    # and not on a longer run inside it
+    ("Run `a ``b`` c` first, then `d`.", ["`a ``b`` c`", "`d`"]),
+    # a run that nothing closes is plain text, all of it
+    ("Type ``` to open a fence, then `python` to name the language.", ["`python`"]),
+]
+
+
+def test_quote_marks_and_backticks_pair_up_the_way_markdown_reads_them():
+    for text, want in PAIRINGS:
+        found = D.facts(text)
+        assert sorted(f for f in found if f[0] in "\"`") == want, (text, found)
+        assert not any(f[0] == "@" for f in found), (text, found)
+
+
 
 def own_client(**extra):
     # what ask_server and start-scorer.sh send
