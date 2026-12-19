@@ -153,6 +153,72 @@ def github_rows(path, label, source):
     return rows
 
 
+SYSTEM_DICT = "/usr/share/dict/words"
+LOWERCASE = re.compile(r"(?<![\w'-])[a-z][a-z'-]*[a-z]")
+# a capital right after a plain lowercase word is mid-sentence, so it isn't a heading or a sentence start
+CAPITALISED = re.compile(r"(?<![\w'-])[a-z]+ ([A-Z][A-Za-z'-]*[A-Za-z])")
+CODE_BEFORE, CODE_AFTER = set("./@:_=~$#\\<{["), set("._@=(:<{[")
+
+
+def in_code(text, start, end):
+    # "vite.config.js", "@scope/name", "src/", "port=3000", and the "mac" of macOS; "zarvo. It" is still prose
+    before, after = text[start - 1] if start else " ", text[end:end + 2]
+    return (before in CODE_BEFORE or after[:1] == "/" or after[:1].isupper()
+            or (after[:1] in CODE_AFTER and after[1:].isalnum()))
+
+
+def everyday_words(rows, dictionary):
+    # A project writes its own name in lowercase in commands and paths ("bridgetown start", "vite.config.js"),
+    # which used to put names in this list. Sources are groups (a repo, an author, a thread), so a project
+    # that says its name a hundred times still counts once.
+    uses, prose, capitals = {}, {}, {}
+    prose_groups, capital_groups = {}, {}
+    for row in rows:
+        # the user's own labelled texts stay out, so their project's words never ship in the list
+        if row["source"] == "feedback":
+            continue
+        text = canon(row["text"])
+        for m in LOWERCASE.finditer(text):
+            word = m.group()
+            uses[word] = uses.get(word, 0) + 1
+            if not in_code(text, m.start(), m.end()):
+                prose[word] = prose.get(word, 0) + 1
+                prose_groups.setdefault(word, set()).add(row["group"])
+        for m in CAPITALISED.finditer(text):
+            # the facts check drops a possessive before its lookup, so "Vite's" counts as "Vite"
+            word = re.sub(r"'s$", "", m.group(1))
+            # an acronym and "I'm" are capitalised wherever they stand, so they say nothing about a name
+            if word.rstrip("s").isupper() or word.startswith("I'"):
+                continue
+            word = word.lower()
+            capitals[word] = capitals.get(word, 0) + 1
+            capital_groups.setdefault(word, set()).add(row["group"])
+
+    def is_name(word):
+        # capitalised by at least two more sources than write it in lowercase prose, so one stray source can't decide
+        spread = len(capital_groups.get(word, ())) >= len(prose_groups.get(word, ())) + 2
+        # or capitalised over ten times as often, which catches a name only its own project writes about
+        return spread or capitals.get(word, 0) > 10 * max(prose.get(word, 0), 1)
+
+    # a word the system dictionary has stays whatever the counts say: on a machine without the dictionary,
+    # this list is the only thing that says "university" and "temple" are everyday words
+    return sorted(w for w, n in uses.items() if n >= 3 and (w in dictionary or not is_name(w)))
+
+
+def write_words(rows, path):
+    if not os.path.exists(SYSTEM_DICT):
+        # without it "university" and "temple" would leave the list, so the shipped one is better than a rebuild
+        print(f"words.txt left as is: {SYSTEM_DICT} is missing (macOS has it; on Debian or Ubuntu install wamerican)",
+              file=sys.stderr)
+        return
+    dictionary = {w.strip() for w in open(SYSTEM_DICT) if w[:1].islower()}
+    # a stopped build leaves the old list, never an empty or half-written one
+    words = everyday_words(rows, dictionary)
+    with open(path + ".tmp", "w") as f:
+        f.write("\n".join(words) + "\n")
+    os.replace(path + ".tmp", path)
+
+
 def main():
     data_dir, out_path = sys.argv[1], sys.argv[2]
     rng = random.Random(11)
@@ -288,16 +354,7 @@ def main():
             f.write(json.dumps(row) + "\n")
 
     # the facts check needs to know everyday modern words; the 1934 system dictionary lacks "proud" and "email"
-    counts = {}
-    for row in rows:
-        # the user's own labelled texts stay out, so their project's words never ship in the list
-        if row["source"] == "feedback":
-            continue
-        # only words written in lowercase, which keeps most names out; a name still gets in through commands like `bridgetown start`
-        for word in re.findall(r"(?<![\w'-])[a-z][a-z'-]*[a-z]", canon(row["text"])):
-            counts[word] = counts.get(word, 0) + 1
-    with open(os.path.join(HERE, "..", "plugin", "skills", "humanize-ai", "scripts", "words.txt"), "w") as f:
-        f.write("\n".join(sorted(w for w, n in counts.items() if n >= 3)) + "\n")
+    write_words(rows, os.path.join(HERE, "..", "plugin", "skills", "humanize-ai", "scripts", "words.txt"))
     summary = {}
     for row in rows:
         key = (row["source"], row["label"], row["split"])
