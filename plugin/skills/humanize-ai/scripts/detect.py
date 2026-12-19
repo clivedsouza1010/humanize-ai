@@ -858,13 +858,27 @@ def strip_code(markdown):
     return "\n".join(lines)
 
 
+def unwrap(markdown):
+    # markdown reads a single line break inside a paragraph as a space, so a quote or a code span can wrap.
+    # List items, table rows and headings are blocks of their own and keep their lines; a blockquote's > goes with the break
+    lines = markdown.splitlines()
+    for tok in parse_md(markdown):
+        if tok.type == "paragraph_open" and tok.map:
+            start, end = tok.map
+            lines[start] = " ".join([lines[start].rstrip()] + [lines[n].lstrip(" \t>").rstrip() for n in range(start + 1, end)])
+            lines[start + 1:end] = [""] * (end - start - 1)
+    return "\n".join(lines)
+
+
 def facts(text):
     # code blocks are checked whole by compare(), so facts come from the prose around them
-    text = fact_text(strip_code(text))
-    found = {m.replace(",", "") for m in re.findall(r"\d[\d,.:/%]*\d%?|\d%?", text)}
-    found |= {u.rstrip(".,;:!?)'\"") for u in re.findall(r"https?://\S+", text)}
-    found |= set(re.findall(r"\S+@\S+\.\w+|[@#]\w+|`[^`\n]+`|\"[^\"\n]{3,80}\"", text))
-    for sentence in split_sentences(text):
+    prose = strip_code(text)
+    # a quote or code span can wrap onto the next line, but sentences are still read a line at a time
+    flat = fact_text(unwrap(prose))
+    found = {m.replace(",", "") for m in re.findall(r"\d[\d,.:/%]*\d%?|\d%?", flat)}
+    found |= {u.rstrip(".,;:!?)'\"") for u in re.findall(r"https?://\S+", flat)}
+    found |= set(re.findall(r"\S+@\S+\.\w+|[@#]\w+|`[^`\n]+`|\"[^\"\n]{3,80}\"", flat))
+    for sentence in split_sentences(fact_text(prose)):
         start = True
         for tok in sentence.split():
             word = re.sub(r"'s$", "", tok.strip(".,;:!?()\"'*-"))
@@ -893,9 +907,11 @@ def present(fact, text):
 
 def compare(original, rewrite):
     before, after = facts(original), facts(rewrite)
+    # unwrapped once here, as present() runs for every fact the two versions don't share
+    flat_original, flat_rewrite = unwrap(original), unwrap(rewrite)
     result = {
-        "missing": sorted(f for f in before - after if not present(f, rewrite)),
-        "added": sorted(f for f in after - before if not present(f, original)),
+        "missing": sorted(f for f in before - after if not present(f, flat_rewrite)),
+        "added": sorted(f for f in after - before if not present(f, flat_original)),
         "length_ratio": round(len(WORD.findall(prepare(rewrite))) / max(len(WORD.findall(prepare(original))), 1), 2),
     }
     # the rewrite loop has no other anchor to the draft's voice, so price the move away from it

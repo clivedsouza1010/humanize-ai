@@ -304,6 +304,52 @@ def test_drift_is_reported_by_compare_when_a_blend_is_present():
         assert result["voice_drift"] == 0.0
 
 
+# the same paragraph on one line and wrapped, the way markdown reads a single line break as a space
+WRAPPED = [
+    ('It shows labels like "More in Backpacks" or "Goes with what is in your cart" under each item.',
+     'It shows labels like "More in Backpacks" or "Goes with what is in\nyour cart" under each item.'),
+    ("To update, run `pip install --upgrade humanize-ai` from the plugin folder.",
+     "To update, run `pip install --upgrade\nhumanize-ai` from the plugin folder."),
+    ('> It shows labels like "Goes with what is in your cart" under each item.',
+     '> It shows labels like "Goes with what is in\n> your cart" under each item.'),
+]
+
+
+def test_compare_reads_a_wrapped_quote_or_code_span_as_the_same_one():
+    for one_line, wrapped in WRAPPED:
+        rewrapped = D.compare(one_line, wrapped)
+        assert rewrapped["missing"] == [], (wrapped, rewrapped)
+        unwrapped = D.compare(wrapped, one_line)
+        assert unwrapped["added"] == [], (wrapped, unwrapped)
+
+
+def test_compare_still_catches_a_wrapped_quote_that_changed():
+    original = 'It shows labels like "Goes with what is in your cart" under each item.'
+    rewrite = 'It shows labels like "Goes with what is in\nyour basket" under each item.'
+    result = D.compare(original, rewrite)
+    assert result["missing"] == ['"Goes with what is in your cart"'], result
+    assert result["added"] == ['"Goes with what is in your basket"'], result
+
+
+def test_compare_finds_a_wrapped_quote_that_pairs_up_differently():
+    # the inch mark takes the quote's opening mark, so the quote is found by searching for it rather than by facts()
+    one_line = 'Labels like "Goes with what is in your cart" sit under each item.'
+    wrapped = 'Under a 12" photo sit labels like "Goes with what is in\nyour cart".'
+    assert '"Goes with what is in your cart"' not in D.compare(one_line, wrapped)["missing"]
+    assert '"Goes with what is in your cart"' not in D.compare(wrapped, one_line)["added"]
+
+
+def test_a_handle_inside_a_dropped_code_span_is_not_counted_again():
+    result = D.compare("Mark the class with `@Injectable()` first.", "Mark the class first.")
+    assert result["missing"] == ["`@Injectable()`"], result
+
+
+def test_a_quote_mark_does_not_pair_with_one_in_the_next_list_item():
+    # each item is its own block, so the two inch marks are not the ends of one quote
+    result = D.compare('- a 12" ruler\n- a 30" desk', '- a 12" ruler\n- a 76 cm desk')
+    assert result["missing"] == ["30"] and result["added"] == ["76"], result
+
+
 
 def own_client(**extra):
     # what ask_server and start-scorer.sh send
