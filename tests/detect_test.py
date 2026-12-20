@@ -331,12 +331,20 @@ def test_compare_still_catches_a_wrapped_quote_that_changed():
     assert result["added"] == ['"Goes with what is in your basket"'], result
 
 
-def test_compare_finds_a_wrapped_quote_that_pairs_up_differently():
-    # the inch mark takes the quote's opening mark, so the quote is found by searching for it rather than by facts()
-    one_line = 'Labels like "Goes with what is in your cart" sit under each item.'
-    wrapped = 'Under a 12" photo sit labels like "Goes with what is in\nyour cart".'
-    assert '"Goes with what is in your cart"' not in D.compare(one_line, wrapped)["missing"]
-    assert '"Goes with what is in your cart"' not in D.compare(wrapped, one_line)["added"]
+def test_compare_finds_a_wrapped_quote_that_went_into_a_code_span():
+    # the code span is the fact in one version and the quote in the other, so each is found by searching for it
+    quoted = 'Labels like "Goes with what is in your cart" sit under each item.'
+    in_code = 'Labels like `"Goes with what is in\nyour cart"` sit under each item.'
+    assert D.compare(quoted, in_code)["missing"] == []
+    assert D.compare(in_code, quoted)["added"] == []
+
+
+def test_compare_catches_a_changed_quote_after_an_inch_mark_on_the_line_above():
+    original = 'Under a 12" photo sit\nlabels like "Goes with what is in your cart".'
+    rewrite = 'Under a 12" photo sit\nlabels like "Goes with what is in your basket".'
+    result = D.compare(original, rewrite)
+    assert result["missing"] == ['"Goes with what is in your cart"'], result
+    assert result["added"] == ['"Goes with what is in your basket"'], result
 
 
 def test_lines_are_split_where_the_markdown_parser_splits_them():
@@ -371,6 +379,7 @@ PASSAGE = "Plan monthly support abroad with a spending cap, a target in the reci
 PAIRINGS = [
     # a quote too long to be a fact still closes, so its closing mark doesn't open the next quote
     (f'description: "{PASSAGE}"\ndate: "2026-09-25"', ['"2026-09-25"']),
+    (f'The caption reads "{PASSAGE}.", under a 12" photo.', []),
     # and what it holds is still read
     ('- "The `Astro.redirect()` example on the Routing page uses `return` outside a function, so it throws."',
      ["`Astro.redirect()`", "`return`"]),
@@ -383,6 +392,18 @@ PAIRINGS = [
     ("Run `a ``b`` c` first, then `d`.", ["`a ``b`` c`", "`d`"]),
     # a run that nothing closes is plain text, all of it
     ("Type ``` to open a fence, then `python` to name the language.", ["`python`"]),
+    # a mark after a letter or a digit can't open a quote, so an inch mark doesn't
+    ('Pick the 12", 30" or "Wall size" frame.', ['"Wall size"']),
+    # nor can one before a space
+    ('Inches take a " mark, as in 12", and labels take "Large".', ['"Large"']),
+    # a mark after a space can't close one
+    ('A "stray mark, a lone " and the "Large" frame.', ['"Large"']),
+    # nor can one after punctuation that runs into a word
+    ('<a href="https://example.com/coc/ "><img src="badge.svg"></a>', ['"badge.svg"']),
+    # but a digit can end what's quoted, and a letter can follow it
+    ('Call it "Plan 9" for now, then clear the 30 "todo"s.', ['"Plan 9"', '"todo"']),
+    # markdown's underscore is punctuation, not a letter
+    ('Skip comments like _"when\'s this getting fixed?"_ here.', ['"when\'s this getting fixed?"']),
 ]
 
 

@@ -875,8 +875,11 @@ def unwrap(markdown):
 
 
 # an address holds no backtick or quote mark, so it can't take the one that opens a code span or a quote,
-# and a code span closes on a run of backticks as long as the one that opened it
-MARKED = re.compile(r"[^\s`\"]+@[^\s`\"]+\.\w+|[@#]\w+|(?<!`)(`+)[^`\n].*?(?<!`)\1(?!`)|\"[^\"\n]*\"")
+# and a code span closes on a run of backticks as long as the one that opened it.
+# As in markdown, a quote mark after a letter or a digit, or before a space, can't open a quote, so an inch mark doesn't.
+# One after a space can't close it, nor can one after punctuation that runs into a word, as in href="a/ "><img src="b"
+MARKED = re.compile(r"[^\s`\"]+@[^\s`\"]+\.\w+|[@#]\w+|(?<!`)(`+)[^`\n].*?(?<!`)\1(?!`)"
+                    r"|(?<![^\W_])\"(?!\s)[^\"\n]*(?:(?<=[^\W_])\"|(?<=\S)\"(?![^\W_]))")
 
 
 def facts(text):
