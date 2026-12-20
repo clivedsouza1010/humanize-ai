@@ -339,6 +339,14 @@ def test_compare_finds_a_wrapped_quote_that_pairs_up_differently():
     assert '"Goes with what is in your cart"' not in D.compare(wrapped, one_line)["added"]
 
 
+def test_lines_are_split_where_the_markdown_parser_splits_them():
+    # the parser breaks lines at \n, \r\n and \r only, so a form feed or U+2028 sits inside a line
+    for odd in ("\f", "\x85", "\u2028"):
+        head = f"First{odd}one{odd}more."
+        assert D.unwrap(f'{head}\n\nIt says "alpha\nbeta" here.').split("\n")[:3] == [head, "", 'It says "alpha beta" here.'], repr(odd)
+        assert '"Fast lane"' not in D.facts(f'{head}\n\n```\nmode = "Fast lane"\n```\nAfter.'), repr(odd)
+
+
 def test_a_handle_inside_a_dropped_code_span_is_not_counted_again():
     result = D.compare("Mark the class with `@Injectable()` first.", "Mark the class first.")
     assert result["missing"] == ["`@Injectable()`"], result

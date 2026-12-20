@@ -849,8 +849,12 @@ def fact_text(text):
     return re.sub(r"(\d)\s*(per ?cent|percent)\b", r"\1%", text)
 
 
+# the parser's line breaks; splitlines() also breaks at a form feed, U+2028 and others, which would shift the token maps
+LINE_BREAK = re.compile(r"\r\n?|\n")
+
+
 def strip_code(markdown):
-    lines = markdown.splitlines()
+    lines = LINE_BREAK.split(markdown)
     for tok in parse_md(markdown):
         if tok.type in ("fence", "code_block") and tok.map:
             for n in range(*tok.map):
@@ -861,7 +865,7 @@ def strip_code(markdown):
 def unwrap(markdown):
     # markdown reads a single line break inside a paragraph as a space, so a quote or a code span can wrap.
     # List items, table rows and headings are blocks of their own and keep their lines; a blockquote's > goes with the break
-    lines = markdown.splitlines()
+    lines = LINE_BREAK.split(markdown)
     for tok in parse_md(markdown):
         if tok.type == "paragraph_open" and tok.map:
             start, end = tok.map
