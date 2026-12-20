@@ -347,6 +347,15 @@ def test_lines_are_split_where_the_markdown_parser_splits_them():
         assert '"Fast lane"' not in D.facts(f'{head}\n\n```\nmode = "Fast lane"\n```\nAfter.'), repr(odd)
 
 
+def test_a_code_span_kept_as_plain_text_is_not_reported():
+    # the code is what's inside the backtick runs, less the space markdown trims from each end of `` `x` ``
+    for code, plain in [("run ``foo`` now.", "run foo now."),
+                        ("A shortcut to `` querySelector(`[data-testid]`) ``, here.",
+                         "A shortcut, here.\n\n```js\nquerySelector(`[data-testid]`)\n```")]:
+        assert D.compare(code, plain)["missing"] == [], code
+        assert D.compare(plain, code)["added"] == [], code
+
+
 def test_a_handle_inside_a_dropped_code_span_is_not_counted_again():
     result = D.compare("Mark the class with `@Injectable()` first.", "Mark the class first.")
     assert result["missing"] == ["`@Injectable()`"], result

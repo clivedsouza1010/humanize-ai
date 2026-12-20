@@ -908,8 +908,9 @@ def facts(text):
 
 def present(fact, text):
     text = fact_text(text)
-    # `name` in the prose of one version and name inside a code block of the other is the same reference
-    if fact.startswith("`") and fact.endswith("`") and fact[1:-1] in text:
+    # `name` in the prose of one version and name inside a code block of the other is the same reference.
+    # The code is what's inside the backtick runs, less the space markdown trims from each end of `` `x` ``
+    if fact.startswith("`") and fact.endswith("`") and re.sub(r"^ (.+) $", r"\1", fact.strip("`")) in text:
         return True
     if fact[0].isdigit():
         if re.search(r"(?<![\d.])" + re.escape(fact) + r"(?![\d]|\.\d)", text.replace(",", "")):
