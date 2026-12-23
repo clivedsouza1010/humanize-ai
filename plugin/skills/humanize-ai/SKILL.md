@@ -1,6 +1,6 @@
 ---
 name: humanize-ai
-description: Detect AI-written text and rewrite it so it reads like a person wrote it, checked in rounds against local AI detectors (Binoculars-style language-model scoring, writing-style tells, and a separate RoBERTa detector). Use this whenever someone asks whether text "sounds like AI" or "reads like ChatGPT", asks to humanize, de-AI, or make a draft sound more natural or less robotic, or is about to post or send something an AI helped write (talk abstract, LinkedIn or X post, Reddit reply, cover letter, email, blog post, README intro), even if they don't say "detector".
+description: Use when someone asks whether text sounds like AI or why a detector flagged it, wants a draft humanized, de-AI'd or made less robotic, or is about to post or send something an AI helped write (post, reply, email, cover letter, abstract, README). Also use to label who wrote a text or to retrain the detector.
 ---
 
 # Humanize
