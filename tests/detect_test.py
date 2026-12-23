@@ -304,6 +304,116 @@ def test_drift_is_reported_by_compare_when_a_blend_is_present():
         assert result["voice_drift"] == 0.0
 
 
+# the same paragraph on one line and wrapped, the way markdown reads a single line break as a space
+WRAPPED = [
+    ('It shows labels like "More in Backpacks" or "Goes with what is in your cart" under each item.',
+     'It shows labels like "More in Backpacks" or "Goes with what is in\nyour cart" under each item.'),
+    ("To update, run `pip install --upgrade humanize-ai` from the plugin folder.",
+     "To update, run `pip install --upgrade\nhumanize-ai` from the plugin folder."),
+    ('> It shows labels like "Goes with what is in your cart" under each item.',
+     '> It shows labels like "Goes with what is in\n> your cart" under each item.'),
+]
+
+
+def test_compare_reads_a_wrapped_quote_or_code_span_as_the_same_one():
+    for one_line, wrapped in WRAPPED:
+        rewrapped = D.compare(one_line, wrapped)
+        assert rewrapped["missing"] == [], (wrapped, rewrapped)
+        unwrapped = D.compare(wrapped, one_line)
+        assert unwrapped["added"] == [], (wrapped, unwrapped)
+
+
+def test_compare_still_catches_a_wrapped_quote_that_changed():
+    original = 'It shows labels like "Goes with what is in your cart" under each item.'
+    rewrite = 'It shows labels like "Goes with what is in\nyour basket" under each item.'
+    result = D.compare(original, rewrite)
+    assert result["missing"] == ['"Goes with what is in your cart"'], result
+    assert result["added"] == ['"Goes with what is in your basket"'], result
+
+
+def test_compare_finds_a_wrapped_quote_that_went_into_a_code_span():
+    # the code span is the fact in one version and the quote in the other, so each is found by searching for it
+    quoted = 'Labels like "Goes with what is in your cart" sit under each item.'
+    in_code = 'Labels like `"Goes with what is in\nyour cart"` sit under each item.'
+    assert D.compare(quoted, in_code)["missing"] == []
+    assert D.compare(in_code, quoted)["added"] == []
+
+
+def test_compare_catches_a_changed_quote_after_an_inch_mark_on_the_line_above():
+    original = 'Under a 12" photo sit\nlabels like "Goes with what is in your cart".'
+    rewrite = 'Under a 12" photo sit\nlabels like "Goes with what is in your basket".'
+    result = D.compare(original, rewrite)
+    assert result["missing"] == ['"Goes with what is in your cart"'], result
+    assert result["added"] == ['"Goes with what is in your basket"'], result
+
+
+def test_lines_are_split_where_the_markdown_parser_splits_them():
+    # the parser breaks lines at \n, \r\n and \r only, so a form feed or U+2028 sits inside a line
+    for odd in ("\f", "\x85", "\u2028"):
+        head = f"First{odd}one{odd}more."
+        assert D.unwrap(f'{head}\n\nIt says "alpha\nbeta" here.').split("\n")[:3] == [head, "", 'It says "alpha beta" here.'], repr(odd)
+        assert '"Fast lane"' not in D.facts(f'{head}\n\n```\nmode = "Fast lane"\n```\nAfter.'), repr(odd)
+
+
+def test_a_code_span_kept_as_plain_text_is_not_reported():
+    # the code is what's inside the backtick runs, less the space markdown trims from each end of `` `x` ``
+    for code, plain in [("run ``foo`` now.", "run foo now."),
+                        ("A shortcut to `` querySelector(`[data-testid]`) ``, here.",
+                         "A shortcut, here.\n\n```js\nquerySelector(`[data-testid]`)\n```")]:
+        assert D.compare(code, plain)["missing"] == [], code
+        assert D.compare(plain, code)["added"] == [], code
+
+
+def test_a_handle_inside_a_dropped_code_span_is_not_counted_again():
+    result = D.compare("Mark the class with `@Injectable()` first.", "Mark the class first.")
+    assert result["missing"] == ["`@Injectable()`"], result
+
+
+def test_a_quote_mark_does_not_pair_with_one_in_the_next_list_item():
+    # each item is its own block, so the two inch marks are not the ends of one quote
+    result = D.compare('- a 12" ruler\n- a 30" desk', '- a 12" ruler\n- a 76 cm desk')
+    assert result["missing"] == ["30"] and result["added"] == ["76"], result
+
+
+PASSAGE = "Plan monthly support abroad with a spending cap, a target in the recipient's currency, and the fees"
+PAIRINGS = [
+    # a quote too long to be a fact still closes, so its closing mark doesn't open the next quote
+    (f'description: "{PASSAGE}"\ndate: "2026-09-25"', ['"2026-09-25"']),
+    (f'The caption reads "{PASSAGE}.", under a 12" photo.', []),
+    # and what it holds is still read
+    ('- "The `Astro.redirect()` example on the Routing page uses `return` outside a function, so it throws."',
+     ["`Astro.redirect()`", "`return`"]),
+    # an address can't take the backtick that opens a code span
+    ("Use `@napplet/vite-plugin@0.15.0`, with core at `0.32.0`.", ["`0.32.0`", "`@napplet/vite-plugin@0.15.0`"]),
+    # a code span closes on a run of backticks as long as the one that opened it
+    ("A shortcut to `` querySelector(`[data-testid]`) `` that takes a `TextMatch`.",
+     ["`TextMatch`", "`` querySelector(`[data-testid]`) ``"]),
+    # and not on a longer run inside it
+    ("Run `a ``b`` c` first, then `d`.", ["`a ``b`` c`", "`d`"]),
+    # a run that nothing closes is plain text, all of it
+    ("Type ``` to open a fence, then `python` to name the language.", ["`python`"]),
+    # a mark after a letter or a digit can't open a quote, so an inch mark doesn't
+    ('Pick the 12", 30" or "Wall size" frame.', ['"Wall size"']),
+    # nor can one before a space
+    ('Inches take a " mark, as in 12", and labels take "Large".', ['"Large"']),
+    # a mark after a space can't close one
+    ('A "stray mark, a lone " and the "Large" frame.', ['"Large"']),
+    # nor can one after punctuation that runs into a word
+    ('<a href="https://example.com/coc/ "><img src="badge.svg"></a>', ['"badge.svg"']),
+    # but a digit can end what's quoted, and a letter can follow it
+    ('Call it "Plan 9" for now, then clear the 30 "todo"s.', ['"Plan 9"', '"todo"']),
+    # markdown's underscore is punctuation, not a letter
+    ('Skip comments like _"when\'s this getting fixed?"_ here.', ['"when\'s this getting fixed?"']),
+]
+
+
+def test_quote_marks_and_backticks_pair_up_the_way_markdown_reads_them():
+    for text, want in PAIRINGS:
+        found = D.facts(text)
+        assert sorted(f for f in found if f[0] in "\"`") == want, (text, found)
+        assert not any(f[0] == "@" for f in found), (text, found)
+
+
 
 def own_client(**extra):
     # what ask_server and start-scorer.sh send
